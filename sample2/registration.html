@@ -82,7 +82,40 @@
 
                         <label class="full-width">
                             Address
-                            <input type="text" id="address" placeholder="Enter address" required>
+                            <div class="address-grid">
+                                <label>
+                                    Region
+                                    <select id="region" required>
+                                        <option value="">Loading regions...</option>
+                                    </select>
+                                </label>
+
+                                <label>
+                                    Province
+                                    <select id="province">
+                                        <option value="">Select region first</option>
+                                    </select>
+                                </label>
+
+                                <label>
+                                    City / Municipality
+                                    <select id="cityMunicipality" required>
+                                        <option value="">Select province or region first</option>
+                                    </select>
+                                </label>
+
+                                <label>
+                                    Barangay
+                                    <select id="barangay" required>
+                                        <option value="">Select city or municipality first</option>
+                                    </select>
+                                </label>
+
+                                <label class="full-width address-street">
+                                    House No. / Street / Subdivision
+                                    <textarea id="address" placeholder="Enter house number, street, or subdivision" rows="2"></textarea>
+                                </label>
+                            </div>
                         </label>
 
                         <label>

@@ -1,3 +1,133 @@
+const addressApi = 'https://psgc.gitlab.io/api';
+let regions = [];
+let provinces = [];
+let citiesMunicipalities = [];
+
+const regionSelect = document.getElementById('region');
+const provinceSelect = document.getElementById('province');
+const citySelect = document.getElementById('cityMunicipality');
+const barangaySelect = document.getElementById('barangay');
+
+const sortByName = (items) => [...items].sort((a, b) => a.name.localeCompare(b.name));
+
+function setOptions(select, placeholder, items) {
+    select.innerHTML = `<option value="">${placeholder}</option>`;
+    items.forEach((item) => {
+        const option = document.createElement('option');
+        option.value = item.code;
+        option.textContent = item.name;
+        select.appendChild(option);
+    });
+}
+
+function resetCityAndBarangay() {
+    setOptions(citySelect, 'Select city or municipality', []);
+    citySelect.disabled = true;
+    setOptions(barangaySelect, 'Select city or municipality first', []);
+    barangaySelect.disabled = true;
+}
+
+async function loadLocations() {
+    try {
+        const responses = await Promise.all([
+            fetch(`${addressApi}/regions/`),
+            fetch(`${addressApi}/provinces/`),
+            fetch(`${addressApi}/cities-municipalities/`)
+        ]);
+
+        if (responses.some((response) => !response.ok)) {
+            throw new Error('Unable to load Philippine address data.');
+        }
+
+        [regions, provinces, citiesMunicipalities] = await Promise.all(
+            responses.map((response) => response.json())
+        );
+
+        setOptions(regionSelect, 'Select region', sortByName(regions));
+    } catch (error) {
+        setOptions(regionSelect, 'Address data unavailable', []);
+        regionSelect.disabled = true;
+        document.getElementById('classificationResult').innerHTML =
+            '<p class="error">Unable to load Philippine address data. Check your internet connection and try again.</p>';
+    }
+}
+
+regionSelect.addEventListener('change', () => {
+    resetCityAndBarangay();
+
+    if (!regionSelect.value) {
+        setOptions(provinceSelect, 'Select region first', []);
+        provinceSelect.disabled = true;
+        return;
+    }
+
+    const regionProvinces = provinces.filter((province) => province.regionCode === regionSelect.value);
+    setOptions(provinceSelect, 'Select province', sortByName(regionProvinces));
+    provinceSelect.disabled = false;
+
+    const regionCities = citiesMunicipalities.filter(
+        (city) => city.regionCode === regionSelect.value
+    );
+
+    if (regionProvinces.length === 0) {
+        provinceSelect.disabled = true;
+        provinceSelect.innerHTML = '<option value="">Not applicable</option>';
+        setOptions(citySelect, 'Select city or municipality', sortByName(regionCities));
+        citySelect.disabled = false;
+    }
+});
+
+provinceSelect.addEventListener('change', () => {
+    setOptions(barangaySelect, 'Select city or municipality first', []);
+    barangaySelect.disabled = true;
+
+    if (!provinceSelect.value) {
+        resetCityAndBarangay();
+        return;
+    }
+
+    const provinceCities = citiesMunicipalities.filter(
+        (city) => city.provinceCode === provinceSelect.value
+    );
+    setOptions(citySelect, 'Select city or municipality', sortByName(provinceCities));
+    citySelect.disabled = false;
+});
+
+citySelect.addEventListener('change', async () => {
+    setOptions(barangaySelect, 'Loading barangays...', []);
+    barangaySelect.disabled = true;
+
+    if (!citySelect.value) return;
+
+    try {
+        const response = await fetch(`${addressApi}/cities-municipalities/${citySelect.value}/barangays/`);
+        if (!response.ok) throw new Error('Unable to load barangays.');
+
+        const barangays = await response.json();
+        setOptions(barangaySelect, 'Select barangay', sortByName(barangays));
+        barangaySelect.disabled = false;
+    } catch (error) {
+        setOptions(barangaySelect, 'Barangays unavailable', []);
+    }
+});
+
+function getSelectedName(select) {
+    return select.selectedOptions[0]?.textContent.trim() || '';
+}
+
+function buildAddress() {
+    const street = document.getElementById('address').value.trim();
+    return [
+        street,
+        getSelectedName(barangaySelect),
+        getSelectedName(citySelect),
+        provinceSelect.disabled ? '' : getSelectedName(provinceSelect),
+        getSelectedName(regionSelect)
+    ].filter(Boolean).join(', ');
+}
+
+loadLocations();
+
 document.getElementById('registerBtn').addEventListener('click', async function () {
     const lastName = document.getElementById('lastName').value.trim();
     const firstName = document.getElementById('firstName').value.trim();
@@ -6,10 +136,12 @@ document.getElementById('registerBtn').addEventListener('click', async function 
     const birthDate = document.getElementById('birthDate').value.trim();
     const gender = document.getElementById('gender').value;
     const disabilityType = document.getElementById('disabilityType').value;
-    const address = document.getElementById('address').value.trim();
+    const address = buildAddress();
     const contactNumber = document.getElementById('contactNumber').value.trim();
 
-    if (!lastName || !firstName || !birthDate || !gender || !disabilityType || !address || !contactNumber) {
+    if (!lastName || !firstName || !birthDate || !gender || !disabilityType ||
+        !regionSelect.value || (!provinceSelect.disabled && !provinceSelect.value) ||
+        !citySelect.value || !barangaySelect.value || !contactNumber) {
         document.getElementById('classificationResult').innerHTML = '<p class="error">Please complete all fields before registering.</p>';
         return;
     }
@@ -88,4 +220,8 @@ document.getElementById('registerBtn').addEventListener('click', async function 
         <p><strong>Contact:</strong> ${escapeHtml(contactNumber)}</p>
     `;
     document.getElementById('memberForm').reset();
+    setOptions(provinceSelect, 'Select region first', []);
+    provinceSelect.disabled = true;
+    resetCityAndBarangay();
+    regionSelect.selectedIndex = 0;
 });

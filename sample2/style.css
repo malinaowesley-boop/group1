@@ -232,13 +232,38 @@ label {
 }
 
 input,
-select {
+select,
+textarea {
     width: 100%;
     padding: 12px 14px;
     border: 1px solid #cbd5e1;
     border-radius: 10px;
     font-size: 16px;
     background: #f8fafc;
+}
+
+textarea {
+    min-height: 96px;
+    resize: vertical;
+    line-height: 1.5;
+}
+
+.address-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(220px, 1fr));
+    gap: 16px;
+}
+
+.address-grid label {
+    font-size: 14px;
+}
+
+.address-street {
+    grid-column: 1 / -1;
+}
+
+.address-grid textarea {
+    min-height: 72px;
 }
 
 #registerBtn {
@@ -273,7 +298,8 @@ select {
     }
 
     .card-wrap,
-    .form-grid {
+    .form-grid,
+    .address-grid {
         grid-template-columns: 1fr 1fr;
     }
 }
@@ -284,7 +310,8 @@ select {
     }
 
     .card-wrap,
-    .form-grid {
+    .form-grid,
+    .address-grid {
         grid-template-columns: 1fr;
     }
 }
