@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Educational Background Form</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main>
+        <h1>Educational Background</h1>
+        <p>Complete the member's education and work information.</p>
+
+        <form id="educationForm">
+            <div class="form-grid">
+                <label for="educationLevel">
+                    Highest educational attainment *
+                    <select id="educationLevel" name="educationLevel" required>
+                        <option value="">Select an education level</option>
+                        <option>Elementary</option>
+                        <option>Junior High School</option>
+                        <option>Senior High School</option>
+                        <option>Vocational / Technical</option>
+                        <option>Some College</option>
+                        <option>College Graduate</option>
+                        <option>Postgraduate</option>
+                        <option>No formal education</option>
+                    </select>
+                </label>
+
+                <label for="schoolName">
+                    School name
+                    <input type="text" id="schoolName" name="schoolName" placeholder="Enter school name">
+                </label>
+
+                <label for="course">
+                    Course, strand, or field of study
+                    <input type="text" id="course" name="course" placeholder="Enter course or field of study">
+                </label>
+
+                <label for="educationStatus">
+                    Education status *
+                    <select id="educationStatus" name="educationStatus" required>
+                        <option value="">Select status</option>
+                        <option>Currently studying</option>
+                        <option>Completed</option>
+                        <option>Did not complete</option>
+                    </select>
+                </label>
+
+                <label for="educationYear">
+                    Year graduated or last attended
+                    <input type="number" id="educationYear" name="educationYear" min="1900" max="2100" placeholder="e.g. 2024">
+                </label>
+
+                <label class="full-width" for="skills">
+                    Skills, training, or certificates
+                    <textarea id="skills" name="skills" rows="3" placeholder="List relevant skills, training, or certificates"></textarea>
+                </label>
+
+                <fieldset class="full-width">
+                    <legend>Work ability *</legend>
+                    <div class="work-options">
+                        <label>
+                            <input type="radio" name="workStatus" value="Able to work" required>
+                            Able to work
+                        </label>
+                        <label>
+                            <input type="radio" name="workStatus" value="Unable to work" required>
+                            Unable to work
+                        </label>
+                    </div>
+                </fieldset>
+
+                <label class="full-width" id="reasonField" for="workReason" hidden>
+                    Reason unable to work *
+                    <textarea id="workReason" name="workReason" rows="3" placeholder="Please explain the reason"></textarea>
+                </label>
+            </div>
+
+            <button type="submit">Submit form</button>
+            <p class="note">This page is not connected to a database, so submitting will not save the information.</p>
+        </form>
+    </main>
+
+    <script>
+        const workStatusOptions = document.querySelectorAll('input[name="workStatus"]');
+        const reasonField = document.getElementById('reasonField');
+        const workReason = document.getElementById('workReason');
+        const educationForm = document.getElementById('educationForm');
+
+        workStatusOptions.forEach((option) => {
+            option.addEventListener('change', () => {
+                const unableToWork = option.checked && option.value === 'Unable to work';
+                reasonField.hidden = !unableToWork;
+                workReason.required = unableToWork;
+
+                if (!unableToWork) {
+                    workReason.value = '';
+                }
+            });
+        });
+
+        educationForm.addEventListener('submit', (event) => {
+            event.preventDefault();
+        });
+    </script>
+</body>
+</html>

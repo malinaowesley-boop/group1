@@ -133,6 +133,7 @@ document.getElementById('registerBtn').addEventListener('click', async function 
     const firstName = document.getElementById('firstName').value.trim();
     const middleName = document.getElementById('middleName').value.trim();
     const suffix = document.getElementById('suffix').value.trim();
+    const pwdIdNumber = document.getElementById('pwdIdNumber').value.trim();
     const birthDate = document.getElementById('birthDate').value.trim();
     const gender = document.getElementById('gender').value;
     const disabilityType = document.getElementById('disabilityType').value;
@@ -195,6 +196,7 @@ document.getElementById('registerBtn').addEventListener('click', async function 
             first_name: firstName,
             middle_name: middleName,
             suffix: suffix,
+            ...(pwdIdNumber ? { pwd_id_number: pwdIdNumber } : {}),
             birth_date: birthDate,
             age: age,
             age_group: ageGroup,
@@ -213,6 +215,7 @@ document.getElementById('registerBtn').addEventListener('click', async function 
     document.getElementById('classificationResult').innerHTML = `
         <h3>Registration Saved to Database!</h3>
         <p><strong>Full Name:</strong> ${escapeHtml(fullName)}</p>
+        ${pwdIdNumber ? `<p><strong>PWD ID Number:</strong> ${escapeHtml(pwdIdNumber)}</p>` : ''}
         <p><strong>Age / Group:</strong> ${age} (${ageGroup})</p>
         <p><strong>Gender:</strong> ${escapeHtml(gender)}</p>
         <p><strong>Disability:</strong> ${escapeHtml(disabilityType)} (${disabilityCategory})</p>
