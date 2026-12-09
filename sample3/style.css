@@ -88,7 +88,8 @@ legend {
 }
 
 button {
-    margin-top: 20px;
+    display: block;
+    margin: 20px auto 0;
     padding: 11px 20px;
     border: 0;
     border-radius: 7px;

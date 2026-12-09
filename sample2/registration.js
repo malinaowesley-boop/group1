@@ -128,7 +128,7 @@ function buildAddress() {
 
 loadLocations();
 
-document.getElementById('registerBtn').addEventListener('click', async function () {
+document.getElementById('nextBtn').addEventListener('click', async function () {
     const lastName = document.getElementById('lastName').value.trim();
     const firstName = document.getElementById('firstName').value.trim();
     const middleName = document.getElementById('middleName').value.trim();
@@ -143,7 +143,7 @@ document.getElementById('registerBtn').addEventListener('click', async function 
     if (!lastName || !firstName || !birthDate || !gender || !disabilityType ||
         !regionSelect.value || (!provinceSelect.disabled && !provinceSelect.value) ||
         !citySelect.value || !barangaySelect.value || !contactNumber) {
-        document.getElementById('classificationResult').innerHTML = '<p class="error">Please complete all fields before registering.</p>';
+        document.getElementById('classificationResult').innerHTML = '<p class="error">Please complete all required fields before continuing.</p>';
         return;
     }
 
@@ -164,7 +164,6 @@ document.getElementById('registerBtn').addEventListener('click', async function 
         return;
     }
 
-    const fullName = [firstName, middleName, lastName, suffix].filter(Boolean).join(' ');
     const escapeHtml = (value) => value
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
@@ -212,19 +211,5 @@ document.getElementById('registerBtn').addEventListener('click', async function 
         return;
     }
 
-    document.getElementById('classificationResult').innerHTML = `
-        <h3>Registration Saved to Database!</h3>
-        <p><strong>Full Name:</strong> ${escapeHtml(fullName)}</p>
-        ${pwdIdNumber ? `<p><strong>PWD ID Number:</strong> ${escapeHtml(pwdIdNumber)}</p>` : ''}
-        <p><strong>Age / Group:</strong> ${age} (${ageGroup})</p>
-        <p><strong>Gender:</strong> ${escapeHtml(gender)}</p>
-        <p><strong>Disability:</strong> ${escapeHtml(disabilityType)} (${disabilityCategory})</p>
-        <p><strong>Address:</strong> ${escapeHtml(address)}</p>
-        <p><strong>Contact:</strong> ${escapeHtml(contactNumber)}</p>
-    `;
-    document.getElementById('memberForm').reset();
-    setOptions(provinceSelect, 'Select region first', []);
-    provinceSelect.disabled = true;
-    resetCityAndBarangay();
-    regionSelect.selectedIndex = 0;
+    window.location.href = '../sample3/education.html';
 });
