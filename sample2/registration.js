@@ -188,7 +188,7 @@ document.getElementById('nextBtn').addEventListener('click', async function () {
         disabilityType.includes('Physical') || disabilityType.includes('Multiple') ? 'Physical/Mobility Disability' :
         disabilityType.includes('Intellectual') || disabilityType.includes('Mental') ? 'Cognitive/Mental Disability' : 'Other Disability';
 
-    const { error } = await db
+    const { data: insertedMember, error } = await db
         .from('pwd_members')
         .insert([{
             last_name: lastName,
@@ -204,12 +204,21 @@ document.getElementById('nextBtn').addEventListener('click', async function () {
             disability_category: disabilityCategory,
             address: address,
             contact_number: contactNumber
-        }]);
+        }])
+        .select('id')
+        .single();
 
     if (error) {
         document.getElementById('classificationResult').innerHTML = `<p class="error">Database Error: ${escapeHtml(error.message)}</p>`;
         return;
     }
 
+    if (!insertedMember || insertedMember.id === null || insertedMember.id === undefined) {
+        document.getElementById('classificationResult').innerHTML =
+            '<p class="error">The member was registered, but their record ID could not be retrieved. Please contact support before continuing.</p>';
+        return;
+    }
+
+    sessionStorage.setItem('pendingEducationMemberId', String(insertedMember.id));
     window.location.href = '../sample3/education.html';
 });

@@ -31,7 +31,7 @@
             <p>Search registered member records below.</p>
             <label class="members-search">
                 <span class="visually-hidden">Search members</span>
-                <input type="search" id="memberSearch" placeholder="Search by name, disability, or address..." autocomplete="off">
+                <input type="search" id="memberSearch" placeholder="Search by ID, name, education, disability, address, or contact..." autocomplete="off">
             </label>
             <p id="memberCount" class="member-count" aria-live="polite"></p>
 
@@ -39,9 +39,10 @@
                 <table class="db-table">
                     <thead>
                         <tr>
-                            <th colspan="9" class="table-title-banner">Registered PWD Members</th>
+                            <th colspan="18" class="table-title-banner">Registered PWD Members</th>
                         </tr>
                         <tr class="column-headers">
+                            <th>PWD ID Number</th>
                             <th>Full Name</th>
                             <th>Birth Date</th>
                             <th>Age</th>
@@ -51,6 +52,14 @@
                             <th>Disability Category</th>
                             <th>Address</th>
                             <th>Contact Number</th>
+                            <th>Education Level</th>
+                            <th>School Name</th>
+                            <th>Course / Field of Study</th>
+                            <th>Education Status</th>
+                            <th>Year Graduated / Last Attended</th>
+                            <th>Skills / Training / Certificates</th>
+                            <th>Work Ability</th>
+                            <th>Reason Unable to Work</th>
                         </tr>
                     </thead>
                     <tbody id="memberTableBody"></tbody>

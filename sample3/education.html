@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Educational Background Form</title>
     <link rel="stylesheet" href="style.css">
+    <script src="../supabase.min.js"></script>
 </head>
 <body>
     <main>
@@ -15,6 +16,7 @@
         </header>
 
         <form id="educationForm">
+            <p id="formMessage" class="form-message" role="status" aria-live="polite" hidden></p>
             <div class="form-grid">
                 <label for="educationLevel">
                     <span>Highest educational attainment <em>*</em></span>
@@ -82,7 +84,7 @@
             </div>
 
             <div class="form-actions">
-                <button type="submit">Review and submit</button>
+                <button type="submit" id="submitButton">Save education details</button>
             </div>
             <p class="note"><span aria-hidden="true">*</span> Required fields</p>
         </form>
@@ -91,7 +93,7 @@
             <div class="output-heading">
                 <div>
                     <span class="output-icon" aria-hidden="true">✓</span>
-                    <h2>Education details reviewed</h2>
+                    <h2>Education details saved</h2>
                 </div>
                 <button type="button" id="editButton" class="text-button">Edit</button>
             </div>
@@ -99,6 +101,7 @@
         </section>
     </main>
 
+    <script src="../supabase-config.js"></script>
     <script>
         const workStatusOptions = document.querySelectorAll('input[name="workStatus"]');
         const reasonField = document.getElementById('reasonField');
@@ -107,6 +110,15 @@
         const formOutput = document.getElementById('formOutput');
         const outputDetails = document.getElementById('outputDetails');
         const editButton = document.getElementById('editButton');
+        const formMessage = document.getElementById('formMessage');
+        const submitButton = document.getElementById('submitButton');
+        const memberId = sessionStorage.getItem('pendingEducationMemberId');
+
+        if (!memberId) {
+            formMessage.textContent = 'No member registration was found for this form. Please register the member first.';
+            formMessage.hidden = false;
+            submitButton.disabled = true;
+        }
 
         workStatusOptions.forEach((option) => {
             option.addEventListener('change', () => {
@@ -121,7 +133,7 @@
             });
         });
 
-        educationForm.addEventListener('submit', (event) => {
+        educationForm.addEventListener('submit', async (event) => {
             event.preventDefault();
 
             if (!educationForm.checkValidity()) {
@@ -130,15 +142,48 @@
             }
 
             const data = new FormData(educationForm);
+            const education = {
+                education_level: data.get('educationLevel'),
+                school_name: data.get('schoolName').trim() || null,
+                course: data.get('course').trim() || null,
+                education_status: data.get('educationStatus'),
+                education_year: data.get('educationYear') ? Number(data.get('educationYear')) : null,
+                skills: data.get('skills').trim() || null,
+                work_status: data.get('workStatus'),
+                work_reason: data.get('workReason').trim() || null
+            };
+
+            submitButton.disabled = true;
+            submitButton.textContent = 'Saving...';
+            formMessage.hidden = true;
+
+            const { data: updatedMember, error } = await db
+                .from('pwd_members')
+                .update(education)
+                .eq('id', memberId)
+                .select('id')
+                .single();
+
+            submitButton.disabled = false;
+            submitButton.textContent = 'Save education details';
+
+            if (error || !updatedMember) {
+                formMessage.textContent = error
+                    ? `Unable to save education details: ${error.message}`
+                    : 'No matching member record was found. Please register the member again.';
+                formMessage.hidden = false;
+                return;
+            }
+
             const entries = [
-                ['Highest educational attainment', data.get('educationLevel')],
-                ['School name', data.get('schoolName') || 'Not provided'],
-                ['Course or field of study', data.get('course') || 'Not provided'],
-                ['Education status', data.get('educationStatus')],
-                ['Year graduated or last attended', data.get('educationYear') || 'Not provided'],
-                ['Skills, training, or certificates', data.get('skills') || 'Not provided'],
-                ['Work ability', data.get('workStatus')],
-                ['Reason unable to work', data.get('workReason') || 'Not applicable']
+                ['Highest educational attainment', education.education_level],
+                ['School name', education.school_name || 'Not provided'],
+                ['Course or field of study', education.course || 'Not provided'],
+                ['Education status', education.education_status],
+                ['Year graduated or last attended', education.education_year || 'Not provided'],
+                ['Skills, training, or certificates', education.skills || 'Not provided'],
+                ['Work ability', education.work_status],
+                ['Reason unable to work', education.work_reason || 'Not applicable']
             ];
 
             outputDetails.innerHTML = entries.map(([label, value]) =>
