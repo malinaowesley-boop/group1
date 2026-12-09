@@ -8,13 +8,16 @@
 </head>
 <body>
     <main>
-        <h1>Educational Background</h1>
-        <p>Complete the member's education and work information.</p>
+        <header class="form-header">
+            <span class="step-label">Profile information</span>
+            <h1>Educational Background</h1>
+            <p>Tell us about the member's education, skills, and work ability.</p>
+        </header>
 
         <form id="educationForm">
             <div class="form-grid">
                 <label for="educationLevel">
-                    Highest educational attainment *
+                    <span>Highest educational attainment <em>*</em></span>
                     <select id="educationLevel" name="educationLevel" required>
                         <option value="">Select an education level</option>
                         <option>Elementary</option>
@@ -29,17 +32,17 @@
                 </label>
 
                 <label for="schoolName">
-                    School name
+                    <span>School name</span>
                     <input type="text" id="schoolName" name="schoolName" placeholder="Enter school name">
                 </label>
 
                 <label for="course">
-                    Course, strand, or field of study
+                    <span>Course, strand, or field of study</span>
                     <input type="text" id="course" name="course" placeholder="Enter course or field of study">
                 </label>
 
                 <label for="educationStatus">
-                    Education status *
+                    <span>Education status <em>*</em></span>
                     <select id="educationStatus" name="educationStatus" required>
                         <option value="">Select status</option>
                         <option>Currently studying</option>
@@ -49,17 +52,17 @@
                 </label>
 
                 <label for="educationYear">
-                    Year graduated or last attended
+                    <span>Year graduated or last attended</span>
                     <input type="number" id="educationYear" name="educationYear" min="1900" max="2100" placeholder="e.g. 2024">
                 </label>
 
                 <label class="full-width" for="skills">
-                    Skills, training, or certificates
+                    <span>Skills, training, or certificates</span>
                     <textarea id="skills" name="skills" rows="3" placeholder="List relevant skills, training, or certificates"></textarea>
                 </label>
 
                 <fieldset class="full-width">
-                    <legend>Work ability *</legend>
+                    <legend>Work ability <em>*</em></legend>
                     <div class="work-options">
                         <label>
                             <input type="radio" name="workStatus" value="Able to work" required>
@@ -73,14 +76,27 @@
                 </fieldset>
 
                 <label class="full-width" id="reasonField" for="workReason" hidden>
-                    Reason unable to work *
+                    <span>Reason unable to work <em>*</em></span>
                     <textarea id="workReason" name="workReason" rows="3" placeholder="Please explain the reason"></textarea>
                 </label>
             </div>
 
-            <button type="submit">Submit form</button>
-            <p class="note">This page is not connected to a database, so submitting will not save the information.</p>
+            <div class="form-actions">
+                <button type="submit">Review and submit</button>
+            </div>
+            <p class="note"><span aria-hidden="true">*</span> Required fields</p>
         </form>
+
+        <section id="formOutput" class="form-output" aria-live="polite" hidden>
+            <div class="output-heading">
+                <div>
+                    <span class="output-icon" aria-hidden="true">✓</span>
+                    <h2>Education details reviewed</h2>
+                </div>
+                <button type="button" id="editButton" class="text-button">Edit</button>
+            </div>
+            <dl id="outputDetails"></dl>
+        </section>
     </main>
 
     <script>
@@ -88,12 +104,16 @@
         const reasonField = document.getElementById('reasonField');
         const workReason = document.getElementById('workReason');
         const educationForm = document.getElementById('educationForm');
+        const formOutput = document.getElementById('formOutput');
+        const outputDetails = document.getElementById('outputDetails');
+        const editButton = document.getElementById('editButton');
 
         workStatusOptions.forEach((option) => {
             option.addEventListener('change', () => {
                 const unableToWork = option.checked && option.value === 'Unable to work';
                 reasonField.hidden = !unableToWork;
                 workReason.required = unableToWork;
+                reasonField.classList.toggle('visible', unableToWork);
 
                 if (!unableToWork) {
                     workReason.value = '';
@@ -103,6 +123,39 @@
 
         educationForm.addEventListener('submit', (event) => {
             event.preventDefault();
+
+            if (!educationForm.checkValidity()) {
+                educationForm.reportValidity();
+                return;
+            }
+
+            const data = new FormData(educationForm);
+            const entries = [
+                ['Highest educational attainment', data.get('educationLevel')],
+                ['School name', data.get('schoolName') || 'Not provided'],
+                ['Course or field of study', data.get('course') || 'Not provided'],
+                ['Education status', data.get('educationStatus')],
+                ['Year graduated or last attended', data.get('educationYear') || 'Not provided'],
+                ['Skills, training, or certificates', data.get('skills') || 'Not provided'],
+                ['Work ability', data.get('workStatus')],
+                ['Reason unable to work', data.get('workReason') || 'Not applicable']
+            ];
+
+            outputDetails.innerHTML = entries.map(([label, value]) =>
+                `<div><dt>${label}</dt><dd>${String(value).replace(/[&<>"']/g, (character) => ({
+                    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'
+                })[character])}</dd></div>`
+            ).join('');
+
+            educationForm.hidden = true;
+            formOutput.hidden = false;
+            formOutput.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+
+        editButton.addEventListener('click', () => {
+            formOutput.hidden = true;
+            educationForm.hidden = false;
+            document.getElementById('educationLevel').focus();
         });
     </script>
 </body>
