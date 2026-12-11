@@ -1,186 +1,235 @@
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    font-family: Arial, Helvetica, sans-serif;
+.education-panel {
+    overflow: hidden;
 }
 
-body {
-    background-color: #f4f7fb;
-    color: #1f2937;
-    padding: 40px 16px;
+.education-form {
+    padding: 22px;
 }
 
-main {
-    max-width: 760px;
-    margin: 0 auto;
-    background-color: #ffffff;
-    border: 1px solid #e5e7eb;
-    border-radius: 12px;
-    padding: 32px;
-    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+.education-form .form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 17px 18px;
 }
 
-.form-header {
-    margin-bottom: 24px;
-    border-bottom: 1px solid #e5e7eb;
-    padding-bottom: 16px;
-}
-
-.step-label {
-    display: inline-block;
-    font-size: 0.78rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    color: #0d6efd;
-    margin-bottom: 6px;
-}
-
-.form-header h1 {
-    font-size: 1.75rem;
-    color: #1f2937;
-    margin-bottom: 6px;
-}
-
-.form-header p {
-    font-size: 0.95rem;
-    color: #4b5563;
-}
-
-.form-message {
-    background-color: #fef2f2;
-    color: #b91c1c;
-    border: 1px solid #fecaca;
-    border-radius: 6px;
-    padding: 12px 14px;
-    font-size: 0.9rem;
-    margin-bottom: 20px;
-}
-
-.form-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 18px 20px;
-}
-
-label,
-fieldset {
+.education-form label,
+.education-form fieldset {
+    min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    border: none;
-}
-
-label.full-width,
-fieldset.full-width {
-    grid-column: span 2;
-}
-
-label span,
-fieldset legend {
-    font-size: 0.9rem;
+    gap: 7px;
+    border: 0;
+    color: #4a4f65;
+    font-size: 11px;
     font-weight: 700;
-    color: #1f2937;
 }
 
-em {
-    color: #dc2626;
+.education-form label span,
+.education-form fieldset legend {
+    color: #4a4f65;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.education-form em {
+    color: #d65b69;
     font-style: normal;
 }
 
-input[type="text"],
-input[type="number"],
-select,
-textarea {
+.education-form input:not([type="radio"]),
+.education-form select,
+.education-form textarea {
     width: 100%;
-    padding: 11px 14px;
-    border: 1px solid #d1d5db;
-    border-radius: 6px;
-    background-color: #ffffff;
-    font-size: 0.95rem;
-    color: #1f2937;
+    min-width: 0;
+    padding: 10px 12px;
+    border: 1px solid #e6e8f0;
+    border-radius: 7px;
     outline: none;
+    background: #fafbfe;
+    color: #252941;
+    font-size: 12px;
 }
 
-input:focus,
-select:focus,
-textarea:focus {
-    border-color: #0d6efd;
+.education-form input:focus,
+.education-form select:focus,
+.education-form textarea:focus {
+    border-color: #626fea;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(98, 111, 234, .12);
 }
 
-textarea {
+.education-form textarea {
     resize: vertical;
 }
 
-.work-options {
+.education-form .work-options {
     display: flex;
-    gap: 24px;
-    padding: 12px 14px;
-    border: 1px solid #d1d5db;
-    border-radius: 6px;
-    background-color: #ffffff;
+    flex-wrap: wrap;
+    gap: 10px;
 }
 
-.work-options label {
+.education-form .work-options label {
+    min-width: 150px;
+    flex: 1;
     flex-direction: row;
     align-items: center;
     gap: 8px;
-    font-weight: 500;
+    padding: 11px 12px;
+    border: 1px solid #e6e8f0;
+    border-radius: 7px;
+    background: #fafbfe;
     cursor: pointer;
+    font-weight: 500;
 }
 
-#reasonField[hidden] {
+.education-form .work-options input[type="radio"] {
+    width: 15px;
+    height: 15px;
+    margin: 0;
+    accent-color: #626fea;
+}
+
+.education-form #reasonField[hidden] {
     display: none;
 }
 
-.form-actions {
+.education-form .form-actions {
     display: flex;
-    justify-content: flex-end;
-    margin-top: 24px;
+    justify-content: center;
+    margin-top: 21px;
 }
 
-#submitButton {
-    background-color: #0d6efd;
-    color: #ffffff;
-    border: none;
-    border-radius: 6px;
-    padding: 12px 22px;
-    font-size: 0.95rem;
+.education-form #submitButton {
+    min-height: 41px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 7px;
+    background: #626fea;
+    color: #fff;
+    font-size: 11px;
     font-weight: 700;
     cursor: pointer;
 }
 
-#submitButton:hover {
-    background-color: #0a58ca;
+.education-form #submitButton:hover {
+    background: #505dd9;
 }
 
-#submitButton:disabled {
-    background-color: #93c5fd;
+.education-form #submitButton:disabled {
+    background: #aab0f3;
     cursor: not-allowed;
 }
 
-.note {
-    margin-top: 12px;
-    font-size: 0.85rem;
-    color: #6b7280;
+.education-form .note {
+    margin-top: 11px;
+    color: #969bad;
+    font-size: 10px;
 }
 
-@media (max-width: 640px) {
-    main {
-        padding: 22px 18px;
+.education-form .form-message {
+    margin: 0 0 17px;
+    padding: 11px 12px;
+    border: 1px solid #f1c8cc;
+    border-radius: 7px;
+    background: #fff4f4;
+    color: #a43845;
+    font-size: 11px;
+}
+
+.education-form .form-message[hidden] {
+    display: none;
+}
+
+.form-output {
+    margin: 0 22px 22px;
+    padding: 18px;
+    border: 1px solid #d5efe1;
+    border-radius: 8px;
+    background: #f2fbf6;
+}
+
+.form-output[hidden] {
+    display: none;
+}
+
+.output-heading,
+.output-heading > div {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.output-heading {
+    justify-content: space-between;
+}
+
+.output-icon {
+    width: 26px;
+    height: 26px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #d9f3e5;
+    color: #3c9b72;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.output-heading h2 {
+    margin: 0;
+    color: #2f7659;
+    font-size: 13px;
+}
+
+.text-button {
+    padding: 5px 8px;
+    border: 0;
+    background: transparent;
+    color: #626fea;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+#outputDetails {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 14px;
+}
+
+#outputDetails dt {
+    color: #858a9e;
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+#outputDetails dd {
+    margin: 4px 0 0;
+    color: #4a4f65;
+    font-size: 11px;
+}
+
+@media (max-width: 600px) {
+    .education-form {
+        padding: 16px;
     }
 
-    .form-grid {
+    .education-form .form-grid {
         grid-template-columns: 1fr;
     }
 
-    label.full-width,
-    fieldset.full-width {
-        grid-column: span 1;
+    .education-form label.full-width,
+    .education-form fieldset.full-width {
+        grid-column: 1;
     }
 
-    .work-options {
-        flex-direction: column;
-        gap: 12px;
+    .form-output {
+        margin: 0 16px 16px;
+        padding: 14px;
+    }
+
+    #outputDetails {
+        grid-template-columns: 1fr;
     }
 }

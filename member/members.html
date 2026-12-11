@@ -11,54 +11,79 @@
 </head>
 
 <body>
-    <header>
-        <h2>PWD Support</h2>
-        <nav>
-            <ul>
-                <li><a href="../sample2/sample2.html#home">Home</a></li>
-                <li><a href="../sample2/sample2.html#about">About</a></li>
-                <li><a href="../sample2/sample2.html#services">Services</a></li>
-                <li><a href="../sample2/registration.html">Registration</a></li>
-                <li><a href="members.html" aria-current="page">Members</a></li>
-                <li><a href="../sample2/sample2.html#contact">Contact</a></li>
-            </ul>
-        </nav>
-    </header>
+    <section class="admin-dashboard admin-page" data-home-url="../sample2/sample2.html" aria-label="Member management">
+        <aside class="admin-sidebar">
+            <a class="admin-brand" href="../sample2/sample2.html">
+                <span class="admin-brand-mark">P</span>
+                <span>PWD <strong>Support</strong></span>
+            </a>
+            <p class="admin-nav-label">WORKSPACE</p>
+            <nav class="admin-nav" aria-label="Admin navigation">
+                <a class="admin-nav-link" href="../sample2/sample2.html"><span>▦</span> Overview</a>
+                <a class="admin-nav-link selected" href="members.html" aria-current="page"><span>♙</span> Members</a>
+                <a class="admin-nav-link" href="../sample2/registration.html"><span>＋</span> Registration</a>
+                <a class="admin-nav-link" href="../sample3/education.html"><span>▤</span> Education</a>
+            </nav>
+            <div class="admin-sidebar-bottom">
+                <span class="admin-avatar" id="adminInitials">AD</span>
+                <span class="admin-user-copy"><strong id="adminName">Administrator</strong><small>Administrator</small></span>
+                <button id="adminLogout" class="admin-logout" type="button" aria-label="Log out">↪</button>
+            </div>
+        </aside>
 
-    <main>
-        <section class="members-page">
-            <h1>PWD Members</h1>
-            <p>Search registered member records below.</p>
-            <label class="members-search">
-                <span class="visually-hidden">Search members</span>
-                <input type="search" id="memberSearch" placeholder="Search by ID, name, education, disability, address, or contact..." autocomplete="off">
-            </label>
-            <p id="memberCount" class="member-count" aria-live="polite"></p>
-
-            <div class="db-table-wrapper">
-                <table class="db-table">
-                    <thead>
-                        <tr>
-                            <th colspan="5" class="table-title-banner">Registered PWD Members</th>
-                        </tr>
-                        <tr class="column-headers">
-                            <th>PWD ID Number</th>
-                            <th>Full Name</th>
-                            <th>Age</th>
-                            <th>Gender</th>
-                            <th>Disability</th>
-                        </tr>
-                    </thead>
-                    <tbody id="memberTableBody"></tbody>
-                </table>
+        <main class="admin-main">
+            <div class="admin-topbar">
+                <div class="admin-breadcrumb">Workspace <span>/</span> Members</div>
+                <div class="admin-top-actions">
+                    <label class="admin-search">
+                        <span aria-hidden="true">⌕</span>
+                        <span class="visually-hidden">Search member records</span>
+                        <input type="search" id="memberSearch" placeholder="Search members..." autocomplete="off">
+                    </label>
+                    <a class="admin-top-link" href="../sample2/registration.html" aria-label="Register member">＋</a>
+                </div>
             </div>
 
-            <div id="tableFooter" class="table-footer-box"></div>
-        </section>
-    </main>
+            <div class="admin-content">
+                <section class="admin-welcome">
+                    <div>
+                        <p class="admin-eyebrow">MEMBER DIRECTORY</p>
+                        <h1>PWD Members</h1>
+                        <p>Search and review registered member records.</p>
+                    </div>
+                    <a class="admin-add-button" href="../sample2/registration.html">＋ Register member</a>
+                </section>
+
+                <section class="admin-panel recent-panel members-panel">
+                    <div class="admin-panel-heading recent-heading">
+                        <div>
+                            <h2>Registered members</h2>
+                            <p id="memberCount" aria-live="polite">Loading member records…</p>
+                        </div>
+                        <span id="tableFooter" class="members-table-date"></span>
+                    </div>
+                    <div class="admin-table-scroll">
+                        <table class="admin-table db-table">
+                            <thead>
+                                <tr>
+                                    <th>PWD ID Number</th>
+                                    <th>Full Name</th>
+                                    <th>Age</th>
+                                    <th>Gender</th>
+                                    <th>Disability</th>
+                                </tr>
+                            </thead>
+                            <tbody id="memberTableBody"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </section>
 
     <script src="../supabase-config.js"></script>
     <script src="members.js"></script>
+    <script src="../sample2/admin-shell.js"></script>
 </body>
 
 </html>

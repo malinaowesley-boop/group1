@@ -10,137 +10,166 @@
 </head>
 
 <body>
-    <header>
-        <h2>PWD Support</h2>
-        <nav>
-            <ul>
-                <li><a href="sample2.html#home">Home</a></li>
-                <li><a href="sample2.html#about">About</a></li>
-                <li><a href="sample2.html#services">Services</a></li>
-                <li><a href="registration.html" aria-current="page">Registration</a></li>
-                <li><a href="../member/members.html">Members</a></li>
-                <li><a href="sample2.html#contact">Contact</a></li>
-            </ul>
-        </nav>
-    </header>
+    <section class="admin-dashboard admin-page" data-home-url="sample2.html" aria-label="Member registration">
+        <aside class="admin-sidebar">
+            <a class="admin-brand" href="sample2.html">
+                <span class="admin-brand-mark">P</span>
+                <span>PWD <strong>Support</strong></span>
+            </a>
+            <p class="admin-nav-label">WORKSPACE</p>
+            <nav class="admin-nav" aria-label="Admin navigation">
+                <a class="admin-nav-link" href="sample2.html"><span>▦</span> Overview</a>
+                <a class="admin-nav-link" href="../member/members.html"><span>♙</span> Members</a>
+                <a class="admin-nav-link selected" href="registration.html" aria-current="page"><span>＋</span> Registration</a>
+                <a class="admin-nav-link" href="../sample3/education.html"><span>▤</span> Education</a>
+            </nav>
+            <div class="admin-sidebar-bottom">
+                <span class="admin-avatar" id="adminInitials">AD</span>
+                <span class="admin-user-copy"><strong id="adminName">Administrator</strong><small>Administrator</small></span>
+                <button id="adminLogout" class="admin-logout" type="button" aria-label="Log out">↪</button>
+            </div>
+        </aside>
 
-    <main>
-        <section class="register">
-            <div class="register-box">
-                <h2>Member Registration</h2>
-                <form id="memberForm">
-                    <div class="form-grid">
-                        <label>
-                            Last Name
-                            <input type="text" id="lastName" placeholder="Enter last name" required>
-                        </label>
-
-                        <label>
-                            First Name
-                            <input type="text" id="firstName" placeholder="Enter first name" required>
-                        </label>
-
-                        <label>
-                            Middle Name
-                            <input type="text" id="middleName" placeholder="Enter middle name">
-                        </label>
-
-                        <label>
-                            Suffix
-                            <input type="text" id="suffix" placeholder="e.g., Jr., Sr., III">
-                        </label>
-
-                        <label>
-                            PWD ID Number (if available)
-                            <input type="text" id="pwdIdNumber" placeholder="Enter PWD ID number" autocomplete="off">
-                        </label>
-
-                        <label>
-                            Birth Date
-                            <input type="text" id="birthDate" placeholder="YYYY-MM-DD" autocomplete="bday" required>
-                        </label>
-
-                        <label>
-                            Gender
-                            <select id="gender" required>
-                                <option value="">Select gender</option>
-                                <option value="Male">Male</option>
-                                <option value="Female">Female</option>
-                                <option value="Non-binary">Non-binary</option>
-                                <option value="Prefer not to say">Prefer not to say</option>
-                            </select>
-                        </label>
-
-                        <label>
-                            Disability Type
-                            <select id="disabilityType" required>
-                                <option value="">Select disability</option>
-                                <option value="Physical Disability">Physical Disability</option>
-                                <option value="Visual Impairment">Visual Impairment</option>
-                                <option value="Hearing Impairment">Hearing Impairment</option>
-                                <option value="Intellectual Disability">Intellectual Disability</option>
-                                <option value="Mental Health Condition">Mental Health Condition</option>
-                                <option value="Multiple Disabilities">Multiple Disabilities</option>
-                                <option value="Other">Other</option>
-                            </select>
-                        </label>
-
-                        <label class="full-width">
-                            Address
-                            <div class="address-grid">
-                                <label>
-                                    Region
-                                    <select id="region" required>
-                                        <option value="">Loading regions...</option>
-                                    </select>
-                                </label>
-
-                                <label>
-                                    Province
-                                    <select id="province">
-                                        <option value="">Select region first</option>
-                                    </select>
-                                </label>
-
-                                <label>
-                                    City / Municipality
-                                    <select id="cityMunicipality" required>
-                                        <option value="">Select province or region first</option>
-                                    </select>
-                                </label>
-
-                                <label>
-                                    Barangay
-                                    <select id="barangay" required>
-                                        <option value="">Select city or municipality first</option>
-                                    </select>
-                                </label>
-
-                                <label class="full-width address-street">
-                                    House No. / Street / Subdivision
-                                    <textarea id="address" placeholder="Enter house number, street, or subdivision" rows="2"></textarea>
-                                </label>
-                            </div>
-                        </label>
-
-                        <label>
-                            Contact Number
-                            <input type="tel" id="contactNumber" placeholder="09XXXXXXXXX" required>
-                        </label>
-                    </div>
-
-                    <button type="button" id="nextBtn">Next</button>
-                </form>
-
-                <div id="classificationResult" class="result-box" aria-live="polite">
-                    Registration details will appear here after submission.
+        <main class="admin-main">
+            <div class="admin-topbar">
+                <div class="admin-breadcrumb">Workspace <span>/</span> Registration</div>
+                <div class="admin-top-actions">
+                    <a class="admin-top-link" href="../member/members.html" aria-label="Open members">♧</a>
                 </div>
             </div>
-        </section>
-    </main>
+
+            <div class="admin-content">
+                <section class="admin-welcome">
+                    <div>
+                        <p class="admin-eyebrow">MEMBER MANAGEMENT</p>
+                        <h1>Register a member</h1>
+                        <p>Enter the member’s personal information and contact details.</p>
+                    </div>
+                    <a class="admin-add-button" href="../member/members.html">View members →</a>
+                </section>
+
+                <section class="admin-panel registration-panel">
+                    <div class="registration-panel-heading">
+                        <h2>Personal information</h2>
+                        <p>Fields marked with <em>*</em> are required.</p>
+                    </div>
+                    <div class="register-box">
+                        <form id="memberForm">
+                            <div class="form-grid">
+                                <label>
+                                    <span>Last Name <em>*</em></span>
+                                    <input type="text" id="lastName" placeholder="Enter last name" required>
+                                </label>
+
+                                <label>
+                                    <span>First Name <em>*</em></span>
+                                    <input type="text" id="firstName" placeholder="Enter first name" required>
+                                </label>
+
+                                <label>
+                                    <span>Middle Name</span>
+                                    <input type="text" id="middleName" placeholder="Enter middle name">
+                                </label>
+
+                                <label>
+                                    <span>Suffix</span>
+                                    <input type="text" id="suffix" placeholder="e.g., Jr., Sr., III">
+                                </label>
+
+                                <label>
+                                    <span>PWD ID Number (if available)</span>
+                                    <input type="text" id="pwdIdNumber" placeholder="Enter PWD ID number" autocomplete="off">
+                                </label>
+
+                                <label>
+                                    <span>Birth Date <em>*</em></span>
+                                    <input type="text" id="birthDate" placeholder="YYYY-MM-DD" autocomplete="bday" required>
+                                </label>
+
+                                <label>
+                                    <span>Gender <em>*</em></span>
+                                    <select id="gender" required>
+                                        <option value="">Select gender</option>
+                                        <option value="Male">Male</option>
+                                        <option value="Female">Female</option>
+                                        <option value="Non-binary">Non-binary</option>
+                                        <option value="Prefer not to say">Prefer not to say</option>
+                                    </select>
+                                </label>
+
+                                <label>
+                                    <span>Disability Type <em>*</em></span>
+                                    <select id="disabilityType" required>
+                                        <option value="">Select disability</option>
+                                        <option value="Physical Disability">Physical Disability</option>
+                                        <option value="Visual Impairment">Visual Impairment</option>
+                                        <option value="Hearing Impairment">Hearing Impairment</option>
+                                        <option value="Intellectual Disability">Intellectual Disability</option>
+                                        <option value="Mental Health Condition">Mental Health Condition</option>
+                                        <option value="Multiple Disabilities">Multiple Disabilities</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </label>
+
+                                <fieldset class="full-width address-field">
+                                    <legend>Address <em>*</em></legend>
+                                    <div class="address-grid">
+                                        <label>
+                                            <span>Region <em>*</em></span>
+                                            <select id="region" required>
+                                                <option value="">Loading regions...</option>
+                                            </select>
+                                        </label>
+
+                                        <label>
+                                            <span>Province</span>
+                                            <select id="province">
+                                                <option value="">Select region first</option>
+                                            </select>
+                                        </label>
+
+                                        <label>
+                                            <span>City / Municipality <em>*</em></span>
+                                            <select id="cityMunicipality" required>
+                                                <option value="">Select province or region first</option>
+                                            </select>
+                                        </label>
+
+                                        <label>
+                                            <span>Barangay <em>*</em></span>
+                                            <select id="barangay" required>
+                                                <option value="">Select city or municipality first</option>
+                                            </select>
+                                        </label>
+
+                                        <label class="full-width address-street">
+                                            <span>House No. / Street / Subdivision</span>
+                                            <textarea id="address" placeholder="Enter house number, street, or subdivision" rows="2"></textarea>
+                                        </label>
+                                    </div>
+                                </fieldset>
+
+                                <label>
+                                    <span>Contact Number <em>*</em></span>
+                                    <input type="tel" id="contactNumber" placeholder="09XXXXXXXXX" required>
+                                </label>
+                            </div>
+
+                            <div class="registration-actions">
+                                <button type="button" id="nextBtn">Continue to education details <span aria-hidden="true">→</span></button>
+                            </div>
+                        </form>
+
+                        <div id="classificationResult" class="result-box" aria-live="polite" hidden></div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </section>
 
     <script src="../supabase-config.js"></script>
     <script src="registration.js"></script>
+    <script src="admin-shell.js"></script>
 </body>
 
 </html>
