@@ -10,28 +10,46 @@
 </head>
 
 <body>
-    <div class="wrapper">
-        <form id="loginForm">
-            <h1>Welcome</h1>
-            <div class="input-box">
-                <input type="email" id="loginEmail" placeholder="Enter your email" required>
-                <i class='bx bxs-user'></i>
+    <main class="login-layout">
+        <aside class="login-intro">
+            <a class="brand" href="../sample2/sample2.html">
+                <span class="brand-mark">P</span>
+                <span>PWD <strong>Support</strong></span>
+            </a>
+            <div class="intro-copy">
+                <p class="eyebrow">MEMBER SUPPORT • ADMINISTRATION</p>
+                <h2>Every member.<br>One clear view.</h2>
+                <p>Manage member records and keep support moving forward from one simple workspace.</p>
             </div>
+            <span class="intro-caption">A more connected community starts here.</span>
+        </aside>
 
-            <div class="input-box">
-                <input type="password" id="loginPassword" placeholder="Enter your password" requir`ed>
-                <i class='bx bxs-user'></i>
-            </div>
+        <section class="login-panel" aria-labelledby="loginTitle">
+            <form id="loginForm" class="login-card">
+                <p class="form-eyebrow">ADMIN PORTAL</p>
+                <h1 id="loginTitle">Welcome back</h1>
+                <p class="form-description">Sign in to continue to your dashboard.</p>
 
-            <div class="remember-forgot">
-                <label><input type="checkbox">Remember me</label>
-                <a href="#">Forgot Password?</a>
-            </div>
+                <label class="input-box" for="loginEmail">
+                    <span>Email address</span>
+                    <input type="email" id="loginEmail" placeholder="name@example.com" autocomplete="username" required>
+                </label>
 
-            <button type="submit" class="btn">Login</button>
-            <div class="register-link"></div>
-        </form>
-    </div>
+                <label class="input-box" for="loginPassword">
+                    <span>Password</span>
+                    <input type="password" id="loginPassword" placeholder="Enter your password" autocomplete="current-password" required>
+                </label>
+
+                <div class="remember-forgot">
+                    <label class="remember-option"><input type="checkbox"> <span>Remember me</span></label>
+                    <a href="#">Forgot password?</a>
+                </div>
+
+                <button type="submit" class="btn">Sign in <span aria-hidden="true">→</span></button>
+                <a class="home-link" href="../sample2/sample2.html">← Back to PWD Support</a>
+            </form>
+        </section>
+    </main>
 
     <script src="../supabase-config.js"></script>
     <script src="login.js"></script>

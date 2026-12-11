@@ -7,8 +7,19 @@ const regionSelect = document.getElementById('region');
 const provinceSelect = document.getElementById('province');
 const citySelect = document.getElementById('cityMunicipality');
 const barangaySelect = document.getElementById('barangay');
+const classificationResult = document.getElementById('classificationResult');
+const birthDateInput = document.getElementById('birthDate');
 
 const sortByName = (items) => [...items].sort((a, b) => a.name.localeCompare(b.name));
+
+function getLocalDateInputValue(date) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+}
+
+birthDateInput.max = getLocalDateInputValue(new Date());
 
 function setOptions(select, placeholder, items) {
     select.innerHTML = `<option value="">${placeholder}</option>`;
@@ -47,7 +58,8 @@ async function loadLocations() {
     } catch (error) {
         setOptions(regionSelect, 'Address data unavailable', []);
         regionSelect.disabled = true;
-        document.getElementById('classificationResult').innerHTML =
+        classificationResult.hidden = false;
+        classificationResult.innerHTML =
             '<p class="error">Unable to load Philippine address data. Check your internet connection and try again.</p>';
     }
 }
@@ -129,12 +141,14 @@ function buildAddress() {
 loadLocations();
 
 document.getElementById('nextBtn').addEventListener('click', async function () {
+    classificationResult.hidden = false;
+
     const lastName = document.getElementById('lastName').value.trim();
     const firstName = document.getElementById('firstName').value.trim();
     const middleName = document.getElementById('middleName').value.trim();
     const suffix = document.getElementById('suffix').value.trim();
     const pwdIdNumber = document.getElementById('pwdIdNumber').value.trim();
-    const birthDate = document.getElementById('birthDate').value.trim();
+    const birthDate = birthDateInput.value;
     const gender = document.getElementById('gender').value;
     const disabilityType = document.getElementById('disabilityType').value;
     const address = buildAddress();
@@ -143,13 +157,13 @@ document.getElementById('nextBtn').addEventListener('click', async function () {
     if (!lastName || !firstName || !birthDate || !gender || !disabilityType ||
         !regionSelect.value || (!provinceSelect.disabled && !provinceSelect.value) ||
         !citySelect.value || !barangaySelect.value || !contactNumber) {
-        document.getElementById('classificationResult').innerHTML = '<p class="error">Please complete all required fields before continuing.</p>';
+        classificationResult.innerHTML = '<p class="error">Please complete all required fields before continuing.</p>';
         return;
     }
 
     const birthDateParts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(birthDate);
     if (!birthDateParts) {
-        document.getElementById('classificationResult').innerHTML = '<p class="error">Enter the birth date in YYYY-MM-DD format.</p>';
+        classificationResult.innerHTML = '<p class="error">Enter the birth date in YYYY-MM-DD format.</p>';
         return;
     }
 
@@ -160,7 +174,14 @@ document.getElementById('nextBtn').addEventListener('click', async function () {
     dob.setHours(0, 0, 0, 0);
     dob.setFullYear(birthYear, birthMonth - 1, birthDay);
     if (dob.getFullYear() !== birthYear || dob.getMonth() !== birthMonth - 1 || dob.getDate() !== birthDay) {
-        document.getElementById('classificationResult').innerHTML = '<p class="error">Enter a valid birth date.</p>';
+        classificationResult.innerHTML = '<p class="error">Enter a valid birth date.</p>';
+        return;
+    }
+
+    const today = new Date();
+    const todayAtMidnight = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    if (dob > todayAtMidnight) {
+        classificationResult.innerHTML = '<p class="error">Birth date cannot be in the future.</p>';
         return;
     }
 
@@ -171,7 +192,6 @@ document.getElementById('nextBtn').addEventListener('click', async function () {
         .replace(/"/g, '&quot;')
         .replace(/'/g, "&#039;");
 
-    const today = new Date();
     let age = today.getFullYear() - dob.getFullYear();
     const monthDiff = today.getMonth() - dob.getMonth();
     if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < dob.getDate())) {
@@ -209,12 +229,12 @@ document.getElementById('nextBtn').addEventListener('click', async function () {
         .single();
 
     if (error) {
-        document.getElementById('classificationResult').innerHTML = `<p class="error">Database Error: ${escapeHtml(error.message)}</p>`;
+        classificationResult.innerHTML = `<p class="error">Database Error: ${escapeHtml(error.message)}</p>`;
         return;
     }
 
     if (!insertedMember || insertedMember.id === null || insertedMember.id === undefined) {
-        document.getElementById('classificationResult').innerHTML =
+        classificationResult.innerHTML =
             '<p class="error">The member was registered, but their record ID could not be retrieved. Please contact support before continuing.</p>';
         return;
     }

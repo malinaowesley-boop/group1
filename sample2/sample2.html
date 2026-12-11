@@ -9,7 +9,7 @@
 </head>
 
 <body>
-    <header>
+    <header id="publicHeader">
         <h2>PWD Support</h2>
 
          <nav>
@@ -20,10 +20,207 @@
                 <li><a href="registration.html">Registration</a></li>
                 <li><a href="../member/members.html">Members</a></li>
                 <li><a href="sample2.html#contact">Contact</a></li>
+                <li><a href="../sample1/login.html">Admin Login</a></li>
             </ul>
         </nav>
 
     </header>
+
+    <section id="adminDashboard" class="admin-dashboard" hidden aria-label="Administrator dashboard">
+        <aside class="admin-sidebar">
+            <a class="admin-brand" href="sample2.html">
+                <span class="admin-brand-mark">P</span>
+                <span>PWD <strong>Support</strong></span>
+            </a>
+            <p class="admin-nav-label">WORKSPACE</p>
+            <nav class="admin-nav" aria-label="Admin navigation">
+                <a class="admin-nav-link selected" href="sample2.html" aria-current="page"><span>▦</span> Overview</a>
+                <a class="admin-nav-link" href="../member/members.html"><span>♙</span> Members</a>
+                <a class="admin-nav-link" href="registration.html"><span>＋</span> Registration</a>
+                <a class="admin-nav-link" href="../sample3/education.html"><span>▤</span> Education</a>
+                <a class="admin-nav-link" href="#assistancePrograms"><span>♡</span> Assistances</a>
+            </nav>
+            <div class="admin-sidebar-bottom">
+                <span class="admin-avatar" id="adminInitials">AD</span>
+                <span class="admin-user-copy"><strong id="adminName">Administrator</strong><small>Administrator</small></span>
+                <button id="adminLogout" class="admin-logout" type="button" aria-label="Log out">↪</button>
+            </div>
+        </aside>
+
+        <main class="admin-main">
+            <div class="admin-topbar">
+                <div class="admin-breadcrumb">Workspace <span>/</span> Overview</div>
+                <div class="admin-top-actions">
+                    <label class="admin-search">
+                        <span aria-hidden="true">⌕</span>
+                        <span class="visually-hidden">Search member records</span>
+                        <input id="adminSearch" type="search" placeholder="Search members..." autocomplete="off">
+                    </label>
+                    <a class="admin-top-link" href="../member/members.html" aria-label="Open members">♧</a>
+                </div>
+            </div>
+
+            <div class="admin-content">
+                <section class="admin-welcome">
+                    <div>
+                        <p class="admin-eyebrow">ADMIN OVERVIEW</p>
+                        <h1>Good day, <span id="welcomeName">Administrator</span></h1>
+                        <p>Here’s what’s happening with your member community.</p>
+                    </div>
+                    <div class="admin-welcome-actions">
+                        <span id="adminDate" class="admin-date"></span>
+                        <a class="admin-add-button" href="registration.html">＋ Register member</a>
+                    </div>
+                </section>
+
+                <p id="adminStatus" class="admin-status" role="status" aria-live="polite">Loading member data…</p>
+
+                <section class="admin-stats" aria-label="Member statistics">
+                    <article class="admin-stat-card">
+                        <span class="admin-stat-icon icon-blue">♙</span>
+                        <div><p>Total members</p><strong id="statTotal">—</strong><small>Registered in the system</small></div>
+                    </article>
+                    <article class="admin-stat-card">
+                        <span class="admin-stat-icon icon-violet">▤</span>
+                        <div><p>Education recorded</p><strong id="statEducation">—</strong><small id="statEducationNote">Member profiles</small></div>
+                    </article>
+                    <article class="admin-stat-card">
+                        <span class="admin-stat-icon icon-green">✓</span>
+                        <div><p>Able to work</p><strong id="statWorkReady">—</strong><small id="statWorkNote">Work readiness status</small></div>
+                    </article>
+                    <article class="admin-stat-card">
+                        <span class="admin-stat-icon icon-orange">◷</span>
+                        <div><p>Currently studying</p><strong id="statStudying">—</strong><small>Active learners</small></div>
+                    </article>
+                </section>
+
+                <section class="admin-overview-grid" aria-label="Age and work ability overview">
+                    <article class="admin-panel overview-panel">
+                        <div class="admin-panel-heading">
+                            <div><h2>Adult &amp; minor overview</h2><p>Member age groups</p></div>
+                        </div>
+                        <div class="overview-pair">
+                            <div class="overview-stat">
+                                <span class="overview-stat-label"><i class="overview-dot adult-dot"></i>Adults (18+)</span>
+                                <strong id="adultCount">0</strong>
+                                <small id="adultShare">0% of recorded ages</small>
+                            </div>
+                            <div class="overview-stat">
+                                <span class="overview-stat-label"><i class="overview-dot minor-dot"></i>Minors (under 18)</span>
+                                <strong id="minorCount">0</strong>
+                                <small id="minorShare">0% of recorded ages</small>
+                            </div>
+                        </div>
+                        <div class="overview-bar" aria-hidden="true">
+                            <span id="adultSegment" class="adult-segment"></span>
+                            <span id="minorSegment" class="minor-segment"></span>
+                        </div>
+                        <p id="ageOverviewNote" class="overview-note">Based on members with age recorded.</p>
+                    </article>
+
+                    <article class="admin-panel overview-panel">
+                        <div class="admin-panel-heading">
+                            <div><h2>Work ability overview</h2><p>Reported work status</p></div>
+                        </div>
+                        <div class="overview-pair">
+                            <div class="overview-stat">
+                                <span class="overview-stat-label"><i class="overview-dot able-dot"></i>Able to work</span>
+                                <strong id="ableWorkCount">0</strong>
+                                <small id="ableWorkShare">0% of recorded statuses</small>
+                            </div>
+                            <div class="overview-stat">
+                                <span class="overview-stat-label"><i class="overview-dot unable-dot"></i>Unable to work</span>
+                                <strong id="unableWorkCount">0</strong>
+                                <small id="unableWorkShare">0% of recorded statuses</small>
+                            </div>
+                        </div>
+                        <div class="overview-bar" aria-hidden="true">
+                            <span id="ableWorkSegment" class="able-segment"></span>
+                            <span id="unableWorkSegment" class="unable-segment"></span>
+                        </div>
+                        <p id="workOverviewNote" class="overview-note">Based on members with work status recorded.</p>
+                    </article>
+                </section>
+
+                <section class="admin-insights">
+                    <article class="admin-panel attainment-panel">
+                        <div class="admin-panel-heading">
+                            <div><h2>Education attainment</h2><p>Highest level recorded for members</p></div>
+                            <a href="../member/members.html">View members →</a>
+                        </div>
+                        <div id="attainmentChart" class="attainment-chart" aria-label="Education level distribution"></div>
+                    </article>
+                    <article class="admin-panel readiness-panel">
+                        <div class="admin-panel-heading">
+                            <div><h2>Member overview</h2><p>Current profile completion</p></div>
+                        </div>
+                        <div class="readiness-summary">
+                            <div class="readiness-ring" id="readinessRing">
+                                <div><strong id="readinessPercent">0%</strong><span>Education<br>recorded</span></div>
+                            </div>
+                            <p><strong id="readinessLabel">No education records yet</strong><span>of all registered members</span></p>
+                        </div>
+                        <div class="readiness-key">
+                            <span><i class="key-dot key-blue"></i>Education recorded <strong id="readinessCount">0</strong></span>
+                            <span><i class="key-dot key-gray"></i>Not yet recorded <strong id="readinessMissing">0</strong></span>
+                        </div>
+                    </article>
+                </section>
+
+                <section id="assistancePrograms" class="admin-panel assistance-panel" aria-labelledby="assistanceHeading">
+                    <div class="admin-panel-heading">
+                        <div>
+                            <h2 id="assistanceHeading">Assistance programs</h2>
+                            <p>Available support and services for members</p>
+                        </div>
+                    </div>
+                    <div class="assistance-grid">
+                        <article class="assistance-card">
+                            <span class="assistance-icon assistive-icon" aria-hidden="true">♿</span>
+                            <div>
+                                <h3>Assistive Devices</h3>
+                                <p>Support for mobility, health, and daily living needs.</p>
+                            </div>
+                        </article>
+                        <article class="assistance-card">
+                            <span class="assistance-icon burial-icon" aria-hidden="true">♥</span>
+                            <div>
+                                <h3>Food &amp; Burial Support</h3>
+                                <p>Emergency and essential aid for members in times of need.</p>
+                            </div>
+                        </article>
+                        <article class="assistance-card">
+                            <span class="assistance-icon financial-icon" aria-hidden="true">₱</span>
+                            <div>
+                                <h3>Financial Assistance</h3>
+                                <p>Practical support to help members address urgent needs.</p>
+                            </div>
+                        </article>
+                        <article class="assistance-card">
+                            <span class="assistance-icon livelihood-icon" aria-hidden="true">◈</span>
+                            <div>
+                                <h3>Livelihood Program</h3>
+                                <p>Programs that help members become more productive and independent.</p>
+                            </div>
+                        </article>
+                    </div>
+                </section>
+
+                <section class="admin-panel recent-panel">
+                    <div class="admin-panel-heading recent-heading">
+                        <div><h2>Recent member records</h2><p id="adminRecordCount">Latest members in the system</p></div>
+                        <a href="../member/members.html">Manage members →</a>
+                    </div>
+                    <div class="admin-table-scroll">
+                        <table class="admin-table">
+                            <thead><tr><th>Member</th><th>PWD ID</th><th>Disability</th><th>Education</th><th>Work ability</th></tr></thead>
+                            <tbody id="adminMemberRows"><tr><td class="admin-empty" colspan="5">Loading members…</td></tr></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </section>
 
     <section id="home" class="home">
         <div>
@@ -83,6 +280,9 @@
         <p>Santa Cruz, Davao del Sur</p>
     </section>
 
+    <script src="../supabase.min.js"></script>
+    <script src="../supabase-config.js"></script>
+    <script src="admin-dashboard.js"></script>
 </body>
 
 </html>

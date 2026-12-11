@@ -1,107 +1,154 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Educational Background Form</title>
+    <title>Education Details | PWD Support</title>
+    <link rel="stylesheet" href="../sample2/style.css">
     <link rel="stylesheet" href="style.css">
     <script src="../supabase.min.js"></script>
 </head>
+
 <body>
-    <main>
-        <header class="form-header">
-            <span class="step-label">Profile information</span>
-            <h1>Educational Background</h1>
-            <p>Tell us about the member's education, skills, and work ability.</p>
-        </header>
-
-        <form id="educationForm">
-            <p id="formMessage" class="form-message" role="status" aria-live="polite" hidden></p>
-            <div class="form-grid">
-                <label for="educationLevel">
-                    <span>Highest educational attainment <em>*</em></span>
-                    <select id="educationLevel" name="educationLevel" required>
-                        <option value="">Select an education level</option>
-                        <option>Elementary</option>
-                        <option>Junior High School</option>
-                        <option>Senior High School</option>
-                        <option>Vocational / Technical</option>
-                        <option>Some College</option>
-                        <option>College Graduate</option>
-                        <option>Postgraduate</option>
-                        <option>No formal education</option>
-                    </select>
-                </label>
-
-                <label for="schoolName">
-                    <span>School name</span>
-                    <input type="text" id="schoolName" name="schoolName" placeholder="Enter school name">
-                </label>
-
-                <label for="course">
-                    <span>Course, strand, or field of study</span>
-                    <input type="text" id="course" name="course" placeholder="Enter course or field of study">
-                </label>
-
-                <label for="educationStatus">
-                    <span>Education status <em>*</em></span>
-                    <select id="educationStatus" name="educationStatus" required>
-                        <option value="">Select status</option>
-                        <option>Currently studying</option>
-                        <option>Completed</option>
-                        <option>Did not complete</option>
-                    </select>
-                </label>
-
-                <label for="educationYear">
-                    <span>Year graduated or last attended</span>
-                    <input type="number" id="educationYear" name="educationYear" min="1900" max="2100" placeholder="e.g. 2024">
-                </label>
-
-                <label class="full-width" for="skills">
-                    <span>Skills, training, or certificates</span>
-                    <textarea id="skills" name="skills" rows="3" placeholder="List relevant skills, training, or certificates"></textarea>
-                </label>
-
-                <fieldset class="full-width">
-                    <legend>Work ability <em>*</em></legend>
-                    <div class="work-options">
-                        <label>
-                            <input type="radio" name="workStatus" value="Able to work" required>
-                            Able to work
-                        </label>
-                        <label>
-                            <input type="radio" name="workStatus" value="Unable to work" required>
-                            Unable to work
-                        </label>
-                    </div>
-                </fieldset>
-
-                <label class="full-width" id="reasonField" for="workReason" hidden>
-                    <span>Reason unable to work <em>*</em></span>
-                    <textarea id="workReason" name="workReason" rows="3" placeholder="Please explain the reason"></textarea>
-                </label>
+    <section class="admin-dashboard admin-page" data-home-url="../sample2/sample2.html" aria-label="Education details">
+        <aside class="admin-sidebar">
+            <a class="admin-brand" href="../sample2/sample2.html">
+                <span class="admin-brand-mark">P</span>
+                <span>PWD <strong>Support</strong></span>
+            </a>
+            <p class="admin-nav-label">WORKSPACE</p>
+            <nav class="admin-nav" aria-label="Admin navigation">
+                <a class="admin-nav-link" href="../sample2/sample2.html"><span>▦</span> Overview</a>
+                <a class="admin-nav-link" href="../member/members.html"><span>♙</span> Members</a>
+                <a class="admin-nav-link" href="../sample2/registration.html"><span>＋</span> Registration</a>
+                <a class="admin-nav-link selected" href="education.html" aria-current="page"><span>▤</span> Education</a>
+                <a class="admin-nav-link" href="../sample2/sample2.html#assistancePrograms"><span>♡</span> Assistances</a>
+            </nav>
+            <div class="admin-sidebar-bottom">
+                <span class="admin-avatar" id="adminInitials">AD</span>
+                <span class="admin-user-copy"><strong id="adminName">Administrator</strong><small>Administrator</small></span>
+                <button id="adminLogout" class="admin-logout" type="button" aria-label="Log out">↪</button>
             </div>
+        </aside>
 
-            <div class="form-actions">
-                <button type="submit" id="submitButton">Save education details</button>
-            </div>
-            <p class="note"><span aria-hidden="true">*</span> Required fields</p>
-        </form>
-
-        <section id="formOutput" class="form-output" aria-live="polite" hidden>
-            <div class="output-heading">
-                <div>
-                    <span class="output-icon" aria-hidden="true">✓</span>
-                    <h2>Education details saved</h2>
+        <main class="admin-main">
+            <div class="admin-topbar">
+                <div class="admin-breadcrumb">Workspace <span>/</span> Education details</div>
+                <div class="admin-top-actions">
+                    <a class="admin-top-link" href="../member/members.html" aria-label="Open members">♧</a>
                 </div>
-                <button type="button" id="editButton" class="text-button">Edit</button>
             </div>
-            <dl id="outputDetails"></dl>
-        </section>
-    </main>
 
+<<<<<<< HEAD
     <script src="../supabase-config.js"></script>
     <script src="educ.js"></script>
 </body>
+=======
+            <div class="admin-content">
+                <section class="admin-welcome">
+                    <div>
+                        <p class="admin-eyebrow">MEMBER PROFILE</p>
+                        <h1>Educational background</h1>
+                        <p>Complete the member’s education and work ability information.</p>
+                    </div>
+                    <a class="admin-add-button" href="../member/members.html">View members →</a>
+                </section>
+
+                <section class="admin-panel education-panel">
+                    <div class="education-panel-heading">
+                        <h2>Education details</h2>
+                        <p>Fields marked with <em>*</em> are required.</p>
+                    </div>
+
+                    <form id="educationForm" class="education-form">
+                        <p id="formMessage" class="form-message" role="status" aria-live="polite" hidden></p>
+                        <div class="form-grid">
+                            <label for="educationLevel">
+                                <span>Highest educational attainment <em>*</em></span>
+                                <select id="educationLevel" name="educationLevel" required>
+                                    <option value="">Select an education level</option>
+                                    <option>Elementary</option>
+                                    <option>Junior High School</option>
+                                    <option>Senior High School</option>
+                                    <option>Vocational / Technical</option>
+                                    <option>Some College</option>
+                                    <option>College Graduate</option>
+                                    <option>Postgraduate</option>
+                                    <option>No formal education</option>
+                                </select>
+                            </label>
+
+                            <label for="schoolName">
+                                <span>School name</span>
+                                <input type="text" id="schoolName" name="schoolName" placeholder="Enter school name">
+                            </label>
+
+                            <label for="course">
+                                <span>Course, strand, or field of study</span>
+                                <input type="text" id="course" name="course" placeholder="Enter course or field of study">
+                            </label>
+
+                            <label for="educationStatus">
+                                <span>Education status <em>*</em></span>
+                                <select id="educationStatus" name="educationStatus" required>
+                                    <option value="">Select status</option>
+                                    <option>Currently studying</option>
+                                    <option>Completed</option>
+                                    <option>Did not complete</option>
+                                </select>
+                            </label>
+
+                            <label for="educationYear">
+                                <span>Year graduated or last attended</span>
+                                <input type="number" id="educationYear" name="educationYear" min="1900" max="2100" placeholder="e.g. 2024">
+                            </label>
+
+                            <label class="full-width" for="skills">
+                                <span>Skills, training, or certificates</span>
+                                <textarea id="skills" name="skills" rows="3" placeholder="List relevant skills, training, or certificates"></textarea>
+                            </label>
+
+                            <fieldset class="full-width">
+                                <legend>Work ability <em>*</em></legend>
+                                <div class="work-options">
+                                    <label><input type="radio" name="workStatus" value="Able to work" required> Able to work</label>
+                                    <label><input type="radio" name="workStatus" value="Unable to work" required> Unable to work</label>
+                                </div>
+                            </fieldset>
+
+                            <label class="full-width" id="reasonField" for="workReason">
+                                <span>Reason the member is unable to work <em id="workReasonRequired" hidden>*</em></span>
+                                <textarea id="workReason" name="workReason" rows="3" aria-describedby="workReasonHint" placeholder="Explain why the member is unable to work"></textarea>
+                                <small id="workReasonHint" class="field-hint">Select “Unable to work” to enter a reason.</small>
+                            </label>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" id="submitButton">Save education details</button>
+                        </div>
+                        <p class="note"><span aria-hidden="true">*</span> Required fields</p>
+                    </form>
+
+                    <section id="formOutput" class="form-output" aria-live="polite" hidden>
+                        <div class="output-heading">
+                            <div>
+                                <span class="output-icon" aria-hidden="true">✓</span>
+                                <h2>Education details saved</h2>
+                            </div>
+                            <button type="button" id="editButton" class="text-button">Edit</button>
+                        </div>
+                        <dl id="outputDetails"></dl>
+                    </section>
+                </section>
+            </div>
+        </main>
+    </section>
+
+    <script src="../supabase-config.js"></script>
+    <script src="educ.js"></script>
+    <script src="../sample2/admin-shell.js"></script>
+</body>
+
+>>>>>>> 8bef7d3a0ab245ee6407430154c4979337f9d66e
 </html>
