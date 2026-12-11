@@ -93,6 +93,54 @@
                     </article>
                 </section>
 
+                <section class="admin-overview-grid" aria-label="Age and work ability overview">
+                    <article class="admin-panel overview-panel">
+                        <div class="admin-panel-heading">
+                            <div><h2>Adult &amp; minor overview</h2><p>Member age groups</p></div>
+                        </div>
+                        <div class="overview-pair">
+                            <div class="overview-stat">
+                                <span class="overview-stat-label"><i class="overview-dot adult-dot"></i>Adults (18+)</span>
+                                <strong id="adultCount">0</strong>
+                                <small id="adultShare">0% of recorded ages</small>
+                            </div>
+                            <div class="overview-stat">
+                                <span class="overview-stat-label"><i class="overview-dot minor-dot"></i>Minors (under 18)</span>
+                                <strong id="minorCount">0</strong>
+                                <small id="minorShare">0% of recorded ages</small>
+                            </div>
+                        </div>
+                        <div class="overview-bar" aria-hidden="true">
+                            <span id="adultSegment" class="adult-segment"></span>
+                            <span id="minorSegment" class="minor-segment"></span>
+                        </div>
+                        <p id="ageOverviewNote" class="overview-note">Based on members with age recorded.</p>
+                    </article>
+
+                    <article class="admin-panel overview-panel">
+                        <div class="admin-panel-heading">
+                            <div><h2>Work ability overview</h2><p>Reported work status</p></div>
+                        </div>
+                        <div class="overview-pair">
+                            <div class="overview-stat">
+                                <span class="overview-stat-label"><i class="overview-dot able-dot"></i>Able to work</span>
+                                <strong id="ableWorkCount">0</strong>
+                                <small id="ableWorkShare">0% of recorded statuses</small>
+                            </div>
+                            <div class="overview-stat">
+                                <span class="overview-stat-label"><i class="overview-dot unable-dot"></i>Unable to work</span>
+                                <strong id="unableWorkCount">0</strong>
+                                <small id="unableWorkShare">0% of recorded statuses</small>
+                            </div>
+                        </div>
+                        <div class="overview-bar" aria-hidden="true">
+                            <span id="ableWorkSegment" class="able-segment"></span>
+                            <span id="unableWorkSegment" class="unable-segment"></span>
+                        </div>
+                        <p id="workOverviewNote" class="overview-note">Based on members with work status recorded.</p>
+                    </article>
+                </section>
+
                 <section class="admin-insights">
                     <article class="admin-panel attainment-panel">
                         <div class="admin-panel-heading">

@@ -64,26 +64,70 @@ function renderStatistics(members) {
     const educationRecorded = members.filter(member =>
         member.education_level && String(member.education_level).trim()
     ).length;
-    const workReady = members.filter(member =>
-        String(member.work_status || '').toLowerCase() === 'able to work'
+    const adults = members.filter(member => getAgeGroup(member) === 'adult').length;
+    const minors = members.filter(member => getAgeGroup(member) === 'minor').length;
+    const ageRecorded = adults + minors;
+    const ableToWork = members.filter(member =>
+        String(member.work_status || '').trim().toLowerCase() === 'able to work'
     ).length;
+    const unableToWork = members.filter(member =>
+        String(member.work_status || '').trim().toLowerCase() === 'unable to work'
+    ).length;
+    const workStatusRecorded = ableToWork + unableToWork;
     const studying = members.filter(member =>
-        String(member.education_status || '').toLowerCase() === 'currently studying'
+        String(member.education_status || '').trim().toLowerCase() === 'currently studying'
     ).length;
     const completionPercent = total ? Math.round((educationRecorded / total) * 100) : 0;
+    const adultPercent = ageRecorded ? Math.round((adults / ageRecorded) * 100) : 0;
+    const minorPercent = ageRecorded ? Math.round((minors / ageRecorded) * 100) : 0;
+    const ablePercent = workStatusRecorded ? Math.round((ableToWork / workStatusRecorded) * 100) : 0;
+    const unablePercent = workStatusRecorded ? Math.round((unableToWork / workStatusRecorded) * 100) : 0;
 
     document.getElementById('statTotal').textContent = total.toLocaleString();
     document.getElementById('statEducation').textContent = educationRecorded.toLocaleString();
     document.getElementById('statEducationNote').textContent = `${completionPercent}% of member profiles`;
-    document.getElementById('statWorkReady').textContent = workReady.toLocaleString();
-    document.getElementById('statWorkNote').textContent = total ? `${Math.round((workReady / total) * 100)}% of members` : 'No member records yet';
+    document.getElementById('statWorkReady').textContent = ableToWork.toLocaleString();
+    document.getElementById('statWorkNote').textContent = total ? `${Math.round((ableToWork / total) * 100)}% of members` : 'No member records yet';
     document.getElementById('statStudying').textContent = studying.toLocaleString();
+    document.getElementById('adultCount').textContent = adults.toLocaleString();
+    document.getElementById('minorCount').textContent = minors.toLocaleString();
+    document.getElementById('adultShare').textContent = `${adultPercent}% of recorded ages`;
+    document.getElementById('minorShare').textContent = `${minorPercent}% of recorded ages`;
+    document.getElementById('ageOverviewNote').textContent = `${ageRecorded} member${ageRecorded === 1 ? '' : 's'} with age recorded`;
+    document.getElementById('adultSegment').style.width = `${adultPercent}%`;
+    document.getElementById('minorSegment').style.width = `${minorPercent}%`;
+    document.getElementById('ableWorkCount').textContent = ableToWork.toLocaleString();
+    document.getElementById('unableWorkCount').textContent = unableToWork.toLocaleString();
+    document.getElementById('ableWorkShare').textContent = `${ablePercent}% of recorded statuses`;
+    document.getElementById('unableWorkShare').textContent = `${unablePercent}% of recorded statuses`;
+    document.getElementById('workOverviewNote').textContent =
+        `${workStatusRecorded} member${workStatusRecorded === 1 ? '' : 's'} with work status recorded`;
+    document.getElementById('ableWorkSegment').style.width = `${ablePercent}%`;
+    document.getElementById('unableWorkSegment').style.width = `${unablePercent}%`;
     document.getElementById('readinessPercent').textContent = `${completionPercent}%`;
     document.getElementById('readinessLabel').textContent = `${educationRecorded} ${educationRecorded === 1 ? 'profile' : 'profiles'} recorded`;
     document.getElementById('readinessCount').textContent = educationRecorded.toLocaleString();
     document.getElementById('readinessMissing').textContent = (total - educationRecorded).toLocaleString();
     document.getElementById('readinessRing').style.background =
         `conic-gradient(#6975eb 0 ${completionPercent}%, #eff0f6 ${completionPercent}% 100%)`;
+}
+
+function getAgeGroup(member) {
+    if (member.age !== null && member.age !== undefined && String(member.age).trim() !== '') {
+        const age = Number(member.age);
+        if (Number.isFinite(age) && age >= 0) {
+            return age < 18 ? 'minor' : 'adult';
+        }
+    }
+
+    const ageGroup = String(member.age_group || '').trim().toLowerCase();
+    if (ageGroup === 'child' || ageGroup === 'teen' || ageGroup === 'minor') {
+        return 'minor';
+    }
+    if (ageGroup === 'adult' || ageGroup === 'senior') {
+        return 'adult';
+    }
+    return null;
 }
 
 function renderAttainment(members) {
