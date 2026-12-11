@@ -4,6 +4,7 @@ const memberCount = document.getElementById('memberCount');
 const tableFooter = document.getElementById('tableFooter');
 
 let allMembers = [];
+let expandedMemberId = null;
 
 function escapeHtml(value) {
     return String(value ?? '')
@@ -11,7 +12,7 @@ function escapeHtml(value) {
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
-        .replace(/'/g, "'");
+        .replace(/'/g, '&#39;');
 }
 
 function displayValue(value) {
@@ -34,6 +35,35 @@ function updateFooterDate() {
         day: 'numeric'
     });
     tableFooter.textContent = `Date: ${today}`;
+}
+
+function buildDetailsHtml(member) {
+    const fields = [
+        { label: 'Birth Date', value: member.birth_date },
+        { label: 'Age Group', value: member.age_group },
+        { label: 'Disability Category', value: member.disability_category },
+        { label: 'Contact Number', value: member.contact_number },
+        { label: 'Education Level', value: member.education_level },
+        { label: 'School Name', value: member.school_name },
+        { label: 'Course / Field of Study', value: member.course },
+        { label: 'Education Status', value: member.education_status },
+        { label: 'Year Graduated / Last Attended', value: member.education_year },
+        { label: 'Work Ability', value: member.work_status },
+        { label: 'Address', value: member.address, full: true },
+        { label: 'Skills / Training / Certificates', value: member.skills, full: true },
+        { label: 'Reason Unable to Work', value: member.work_reason, full: true }
+    ];
+
+    return `
+        <div class="details-grid">
+            ${fields.map(item => `
+                <div class="${item.full ? 'detail-box full-span' : 'detail-box'}">
+                    <span class="detail-label">${escapeHtml(item.label)}</span>
+                    <span class="detail-value">${escapeHtml(displayValue(item.value))}</span>
+                </div>
+            `).join('')}
+        </div>
+    `;
 }
 
 async function fetchMembers() {
@@ -97,28 +127,34 @@ function renderMembers() {
         : 'No members registered yet.';
 
     matches.forEach(member => {
+        const isExpanded = expandedMemberId === member.id;
         const row = document.createElement('tr');
+        row.className = 'member-summary-row';
         row.innerHTML = `
             <td>${escapeHtml(displayValue(member.pwd_id_number))}</td>
-            <td><strong>${escapeHtml(member.fullName)}</strong></td>
-            <td>${escapeHtml(displayValue(member.birth_date))}</td>
+            <td>
+                <button type="button" class="member-name-btn" aria-expanded="${isExpanded}">
+                    ${escapeHtml(member.fullName)}
+                </button>
+            </td>
             <td>${escapeHtml(displayValue(member.age))}</td>
-            <td>${escapeHtml(displayValue(member.age_group))}</td>
             <td>${escapeHtml(displayValue(member.gender))}</td>
             <td>${escapeHtml(displayValue(member.disability_type))}</td>
-            <td>${escapeHtml(displayValue(member.disability_category))}</td>
-            <td>${escapeHtml(displayValue(member.address))}</td>
-            <td>${escapeHtml(displayValue(member.contact_number))}</td>
-            <td>${escapeHtml(displayValue(member.education_level))}</td>
-            <td>${escapeHtml(displayValue(member.school_name))}</td>
-            <td>${escapeHtml(displayValue(member.course))}</td>
-            <td>${escapeHtml(displayValue(member.education_status))}</td>
-            <td>${escapeHtml(displayValue(member.education_year))}</td>
-            <td>${escapeHtml(displayValue(member.skills))}</td>
-            <td>${escapeHtml(displayValue(member.work_status))}</td>
-            <td>${escapeHtml(displayValue(member.work_reason))}</td>
         `;
+
+        row.addEventListener('click', () => {
+            expandedMemberId = expandedMemberId === member.id ? null : member.id;
+            renderMembers();
+        });
+
         memberTableBody.appendChild(row);
+
+        if (isExpanded) {
+            const detailsRow = document.createElement('tr');
+            detailsRow.className = 'member-details-row';
+            detailsRow.innerHTML = `<td colspan="5">${buildDetailsHtml(member)}</td>`;
+            memberTableBody.appendChild(detailsRow);
+        }
     });
 
     if (allMembers.length && matches.length === 0) {
