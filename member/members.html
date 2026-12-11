@@ -55,6 +55,25 @@
                     <a class="admin-add-button" href="../sample2/registration.html">＋ Register member</a>
                 </section>
 
+                <section class="member-stat-grid" aria-label="Member overview">
+                    <article class="member-stat-card">
+                        <span class="member-stat-icon icon-blue" aria-hidden="true">♙</span>
+                        <div><p>Total members</p><strong id="totalMemberCount">0</strong><small>Registered records</small></div>
+                    </article>
+                    <article class="member-stat-card">
+                        <span class="member-stat-icon icon-violet" aria-hidden="true">◷</span>
+                        <div><p>Minors</p><strong id="minorMemberCount">0</strong><small>Below 18 years old</small></div>
+                    </article>
+                    <article class="member-stat-card">
+                        <span class="member-stat-icon icon-green" aria-hidden="true">✓</span>
+                        <div><p>Able to work</p><strong id="ableMemberCount">0</strong><small>Work-ready members</small></div>
+                    </article>
+                    <article class="member-stat-card">
+                        <span class="member-stat-icon icon-orange" aria-hidden="true">♡</span>
+                        <div><p>Disability types</p><strong id="disabilityTypeCount">0</strong><small>Unique categories</small></div>
+                    </article>
+                </section>
+
                 <section class="admin-panel recent-panel members-panel">
                     <div class="admin-panel-heading recent-heading">
                         <div>
@@ -64,15 +83,47 @@
                         </div>
                         <span id="tableFooter" class="members-table-date"></span>
                     </div>
+                    <div class="member-toolbar">
+                        <div class="member-filters">
+                            <label>
+                                <span>Disability</span>
+                                <select id="disabilityFilter">
+                                    <option value="">All disabilities</option>
+                                </select>
+                            </label>
+                            <label>
+                                <span>Work ability</span>
+                                <select id="workFilter">
+                                    <option value="">All work statuses</option>
+                                    <option value="Able to work">Able to work</option>
+                                    <option value="Unable to work">Unable to work</option>
+                                    <option value="Not recorded">Not recorded</option>
+                                </select>
+                            </label>
+                        </div>
+                        <div class="member-toolbar-actions">
+                            <label>
+                                <span>Sort by</span>
+                                <select id="memberSort">
+                                    <option value="name-asc">Name (A-Z)</option>
+                                    <option value="name-desc">Name (Z-A)</option>
+                                    <option value="age-asc">Age (Low-High)</option>
+                                    <option value="age-desc">Age (High-Low)</option>
+                                    <option value="id-asc">ID (A-Z)</option>
+                                </select>
+                            </label>
+                            <button type="button" id="exportMembers" class="export-members-btn">↓ Export CSV</button>
+                        </div>
+                    </div>
                     <div class="admin-table-scroll">
                         <table class="admin-table db-table">
                             <thead>
                                 <tr>
-                                    <th>PWD ID Number</th>
-                                    <th>Full Name</th>
-                                    <th>Age</th>
-                                    <th>Gender</th>
+                                    <th>Member</th>
+                                    <th>PWD ID</th>
                                     <th>Disability</th>
+                                    <th>Education</th>
+                                    <th>Work Ability</th>
                                     <th>Actions</th>
                                 </tr>
                             </thead>

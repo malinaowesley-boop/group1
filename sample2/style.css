@@ -1046,6 +1046,12 @@ body.admin-mode > #contact {
     gap: 9px;
 }
 
+.admin-member-copy {
+    min-width: 0;
+    display: grid;
+    gap: 3px;
+}
+
 .admin-member-avatar {
     width: 30px;
     height: 30px;
@@ -1064,14 +1070,60 @@ body.admin-mode > #contact {
     font-weight: 700;
 }
 
+.admin-member-secondary {
+    color: #9a9eae;
+    font-size: 8px;
+}
+
+.admin-record-id {
+    color: #69708a;
+    font-variant-numeric: tabular-nums;
+}
+
 .admin-badge {
     display: inline-block;
+    max-width: 180px;
     padding: 4px 7px;
     border-radius: 99px;
     background: #eff0ff;
     color: #626fea;
     font-size: 9px;
     font-weight: 700;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.admin-badge.disability {
+    background: #f2f4fb;
+    color: #68708a;
+}
+
+.admin-badge.work.able {
+    background: #eaf8f1;
+    color: #3c9b72;
+}
+
+.admin-badge.work.unable {
+    background: #fff2e8;
+    color: #b77c48;
+}
+
+.admin-badge.work.unrecorded {
+    background: #f2f3f6;
+    color: #858a9e;
+}
+
+.admin-education {
+    display: grid;
+    justify-items: start;
+    gap: 4px;
+}
+
+.admin-education small.admin-badge {
+    padding: 2px 6px;
+    font-size: 8px;
 }
 
 .admin-badge.completed,
@@ -1211,6 +1263,16 @@ body.admin-mode > #contact {
 
     .admin-content {
         padding: 22px 12px;
+    }
+
+    .recent-heading {
+        padding: 15px 13px 12px;
+    }
+
+    .recent-panel .admin-table th,
+    .recent-panel .admin-table td {
+        padding-right: 10px;
+        padding-left: 10px;
     }
 
     .admin-topbar {

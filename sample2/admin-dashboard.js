@@ -176,7 +176,7 @@ function renderMemberRows() {
     });
 
     const resultLabel = query
-        ? `Showing ${filteredMembers.length} matching member${filteredMembers.length === 1 ? '' : 's'}`
+        ? `Showing ${Math.min(filteredMembers.length, 8)} of ${filteredMembers.length} matching member${filteredMembers.length === 1 ? '' : 's'}`
         : `Latest ${Math.min(filteredMembers.length, 8)} of ${filteredMembers.length} member${filteredMembers.length === 1 ? '' : 's'}`;
 
     document.getElementById('adminRecordCount').textContent = resultLabel;
@@ -189,23 +189,40 @@ function renderMemberRows() {
 
     rows.innerHTML = filteredMembers.slice(0, 8).map(member => {
         const fullName = getMemberName(member);
-        const initials = fullName.split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0]).join('').toUpperCase() || 'NA';
+        const initials = [member.first_name, member.last_name]
+            .map(part => String(part || '').trim().charAt(0))
+            .join('')
+            .toUpperCase() || 'NA';
         const educationStatus = displayValue(member.education_status);
         const workStatus = displayValue(member.work_status);
         const educationClass = educationStatus.toLowerCase() === 'completed' ? 'completed' :
             educationStatus.toLowerCase() === 'did not complete' ? 'incomplete' : '';
         const workClass = workStatus.toLowerCase() === 'able to work' ? 'able' :
-            workStatus.toLowerCase() === 'unable to work' ? 'unable' : '';
+            workStatus.toLowerCase() === 'unable to work' ? 'unable' : 'unrecorded';
 
         return `
             <tr>
-                <td><span class="admin-member"><span class="admin-member-avatar">${escapeHtml(initials)}</span><span class="admin-member-name">${escapeHtml(fullName)}</span></span></td>
-                <td>${escapeHtml(displayValue(member.pwd_id_number))}</td>
-                <td>${escapeHtml(displayValue(member.disability_type))}</td>
-                <td>${escapeHtml(displayValue(member.education_level))}</td>
-${escapeHtml(workStatus)}
-`;
-}).join('');
+                <td>
+                    <span class="admin-member">
+                        <span class="admin-member-avatar" aria-hidden="true">${escapeHtml(initials)}</span>
+                        <span class="admin-member-copy">
+                            <span class="admin-member-name">${escapeHtml(fullName)}</span>
+                            <span class="admin-member-secondary">${escapeHtml(displayValue(member.gender))}${member.age !== null && member.age !== undefined ? ` · ${escapeHtml(member.age)} yrs` : ''}</span>
+                        </span>
+                    </span>
+                </td>
+                <td><span class="admin-record-id">${escapeHtml(displayValue(member.pwd_id_number))}</span></td>
+                <td><span class="admin-badge disability">${escapeHtml(displayValue(member.disability_type))}</span></td>
+                <td>
+                    <span class="admin-education">
+                        <span>${escapeHtml(displayValue(member.education_level))}</span>
+                        <small class="admin-badge ${educationClass}">${escapeHtml(educationStatus)}</small>
+                    </span>
+                </td>
+                <td><span class="admin-badge work ${workClass}">${escapeHtml(workStatus)}</span></td>
+            </tr>
+        `;
+    }).join('');
 }
 async function loadAdminMembers() {
 const status = document.getElementById('adminStatus');
@@ -213,8 +230,8 @@ status.textContent = 'Loading member data…';
 status.classList.remove('error');
 try {
 const [membersRes, educationRes] = await Promise.all([
-db.from('pwd_members').select('').order('id', { ascending: false }),
-db.from('educational_backgrounds').select('')
+db.from('pwd_members').select('*').order('id', { ascending: false }),
+db.from('educational_backgrounds').select('*')
 ]);
 if (membersRes.error) {
 throw membersRes.error;

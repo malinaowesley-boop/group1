@@ -21,6 +21,106 @@
     color: #a43845;
 }
 
+.member-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 16px;
+}
+
+.member-stat-card {
+    min-height: 92px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px 17px;
+    border: 1px solid #eceef5;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 3px 12px rgba(27,32,56,.025);
+}
+
+.member-stat-icon {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    border-radius: 10px;
+    font-size: 17px;
+}
+
+.member-stat-card p {
+    margin: 0;
+    color: #81869a;
+    font-size: 10px;
+}
+
+.member-stat-card strong {
+    display: block;
+    margin: 3px 0 1px;
+    color: #242840;
+    font-size: 21px;
+    line-height: 1;
+}
+
+.member-stat-card small {
+    color: #a0a4b3;
+    font-size: 8px;
+}
+
+.member-toolbar {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 20px 14px;
+}
+
+.member-filters,
+.member-toolbar-actions {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+}
+
+.member-toolbar label {
+    display: grid;
+    gap: 4px;
+    color: #969bad;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: .3px;
+    text-transform: uppercase;
+}
+
+.member-toolbar select {
+    min-width: 150px;
+    height: 34px;
+    padding: 0 28px 0 9px;
+    border: 1px solid #e1e4ef;
+    border-radius: 7px;
+    background: #fff;
+    color: #53586e;
+    font-size: 10px;
+}
+
+.export-members-btn {
+    height: 34px;
+    padding: 0 12px;
+    border: 1px solid #dce0fb;
+    border-radius: 7px;
+    background: #eef0ff;
+    color: #626fea;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.export-members-btn:hover {
+    background: #e1e4ff;
+}
+
 .db-table {
     table-layout: auto;
 }
@@ -56,6 +156,76 @@
 .db-table .member-name-btn:focus-visible {
     outline: 2px solid #626fea;
     outline-offset: 3px;
+}
+
+.db-table .member-identity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.db-table .member-avatar {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    border-radius: 50%;
+    background: #edf0ff;
+    color: #626fea;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .2px;
+}
+
+.db-table .member-name-copy {
+    min-width: 0;
+}
+
+.db-table .member-name-btn {
+    display: block;
+    max-width: 210px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.db-table .member-meta {
+    display: block;
+    margin-top: 2px;
+    color: #a0a4b3;
+    font-size: 8px;
+    font-weight: 500;
+}
+
+.db-table .member-badge {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    max-width: 170px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: #f2f4fb;
+    color: #68708a;
+    font-size: 9px;
+    font-weight: 700;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.db-table .work-badge.able {
+    background: #eaf7f1;
+    color: #318b65;
+}
+
+.db-table .work-badge.unable {
+    background: #fff1f1;
+    color: #b85a62;
+}
+
+.db-table .work-badge.unrecorded {
+    background: #f3f4f7;
+    color: #8b8fa0;
 }
 
 .db-table .member-actions-cell {
@@ -312,6 +482,15 @@
 }
 
 @media (max-width: 760px) {
+    .member-stat-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .member-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
     .details-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -322,6 +501,21 @@
 }
 
 @media (max-width: 480px) {
+    .member-stat-grid,
+    .member-filters,
+    .member-toolbar-actions {
+        grid-template-columns: 1fr;
+    }
+
+    .member-filters,
+    .member-toolbar-actions {
+        display: grid;
+    }
+
+    .member-toolbar select {
+        width: 100%;
+    }
+
     .members-table-date {
         display: none;
     }

@@ -2,57 +2,66 @@ const educationForm = document.getElementById('educationForm');
 const workRadios = document.querySelectorAll('input[name="workStatus"]');
 const reasonField = document.getElementById('reasonField');
 const workReason = document.getElementById('workReason');
-<<<<<<< HEAD
-=======
+const workReasonRequired = document.getElementById('workReasonRequired');
 const formMessage = document.getElementById('formMessage');
->>>>>>> 8bef7d3a0ab245ee6407430154c4979337f9d66e
 
 workRadios.forEach((radio) => {
     radio.addEventListener('change', () => {
-        if (radio.value === 'Unable to work' && radio.checked) {
-            reasonField.hidden = false;
-            workReason.required = true;
-        } else {
-            reasonField.hidden = true;
-            workReason.required = false;
+        const unableToWork = radio.value === 'Unable to work' && radio.checked;
+        reasonField.hidden = !unableToWork;
+        workReason.required = unableToWork;
+        workReasonRequired.hidden = !unableToWork;
+        if (!unableToWork) {
             workReason.value = '';
         }
     });
 });
 
-<<<<<<< HEAD
-educationForm.addEventListener('submit', (e) => {
-    e.preventDefault();
-=======
-educationForm.addEventListener('submit', async (e) => {
-    e.preventDefault();
+educationForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
 
     const memberId = sessionStorage.getItem('pendingEducationMemberId');
-    const workStatus = document.querySelector('input[name="workStatus"]:checked').value;
+    const selectedWorkStatus = document.querySelector('input[name="workStatus"]:checked');
 
+    if (!memberId) {
+        formMessage.textContent = 'Member information is missing. Please register the member again.';
+        formMessage.hidden = false;
+        return;
+    }
+
+    if (!selectedWorkStatus) {
+        formMessage.textContent = 'Please select a work ability.';
+        formMessage.hidden = false;
+        return;
+    }
+
+    const workStatus = selectedWorkStatus.value;
     const educationData = {
-        member_id: memberId ? Number(memberId) : null,
         education_level: document.getElementById('educationLevel').value,
-        school_name: document.getElementById('schoolName').value || null,
-        course: document.getElementById('course').value || null,
+        school_name: document.getElementById('schoolName').value.trim() || null,
+        course: document.getElementById('course').value.trim() || null,
         education_status: document.getElementById('educationStatus').value,
-        education_year: document.getElementById('educationYear').value ? Number(document.getElementById('educationYear').value) : null,
-        skills: document.getElementById('skills').value || null,
+        education_year: document.getElementById('educationYear').value
+            ? Number(document.getElementById('educationYear').value)
+            : null,
+        skills: document.getElementById('skills').value.trim() || null,
         work_status: workStatus,
-        work_reason: workStatus === 'Unable to work' ? document.getElementById('workReason').value : null
+        work_reason: workStatus === 'Unable to work'
+            ? workReason.value.trim()
+            : null
     };
 
-    const { error } = await db
-        .from('educational_backgrounds')
-        .insert([educationData]);
+    const { error: memberError } = await db
+        .from('pwd_members')
+        .update(educationData)
+        .eq('id', Number(memberId));
 
-    if (error) {
-        formMessage.textContent = 'Database Error: ' + error.message;
+    if (memberError) {
+        formMessage.textContent = 'Database Error: ' + memberError.message;
         formMessage.hidden = false;
         return;
     }
 
     sessionStorage.removeItem('pendingEducationMemberId');
->>>>>>> 8bef7d3a0ab245ee6407430154c4979337f9d66e
     window.location.href = '../member/members.html';
 });

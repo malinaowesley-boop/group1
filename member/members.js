@@ -2,6 +2,11 @@ const searchInput = document.getElementById('memberSearch');
 const memberTableBody = document.getElementById('memberTableBody');
 const memberCount = document.getElementById('memberCount');
 const tableFooter = document.getElementById('tableFooter');
+const actionStatus = document.getElementById('memberActionStatus');
+const disabilityFilter = document.getElementById('disabilityFilter');
+const workFilter = document.getElementById('workFilter');
+const memberSort = document.getElementById('memberSort');
+const exportMembersBtn = document.getElementById('exportMembers');
 const editModal = document.getElementById('editMemberModal');
 const editForm = document.getElementById('editMemberForm');
 const closeEditModalBtn = document.getElementById('closeEditModal');
@@ -9,6 +14,7 @@ const cancelEditBtn = document.getElementById('cancelEditBtn');
 
 let allMembers = [];
 let expandedMemberId = null;
+let displayedMatches = [];
 
 function escapeHtml(value) {
     return String(value ?? '')
@@ -26,37 +32,46 @@ function displayValue(value) {
 }
 
 function formatFullName(member) {
-    const cleanMiddle = member.middle_name && member.middle_name.toUpperCase() !== 'N/A' ? member.middle_name : '';
-    const cleanSuffix = member.suffix && member.suffix.toUpperCase() !== 'N/A' ? member.suffix : '';
-    const afterLastName = [member.first_name, cleanSuffix, cleanMiddle].filter(Boolean).join(' ');
-    return member.last_name + ', ' + afterLastName;
+    const middleName = member.middle_name && member.middle_name.toUpperCase() !== 'N/A'
+        ? member.middle_name
+        : '';
+    const suffix = member.suffix && member.suffix.toUpperCase() !== 'N/A'
+        ? member.suffix
+        : '';
+    const givenNames = [member.first_name, suffix, middleName].filter(Boolean).join(' ');
+    return [member.last_name, givenNames].filter(Boolean).join(', ');
 }
 
 function calculateAgeInfo(birthDateStr) {
-    if (!birthDateStr) {
-        return { age: null, ageGroup: null };
-    }
+    if (!birthDateStr) return { age: null, ageGroup: null };
+
     const birthDate = new Date(birthDateStr);
+    if (Number.isNaN(birthDate.getTime())) return { age: null, ageGroup: null };
+
     const today = new Date();
     let age = today.getFullYear() - birthDate.getFullYear();
     const monthDiff = today.getMonth() - birthDate.getMonth();
-    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
-        age--;
-    }
+    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) age--;
+
     let ageGroup = 'Adult';
     if (age < 13) ageGroup = 'Child';
     else if (age < 18) ageGroup = 'Teen';
     else if (age >= 60) ageGroup = 'Senior';
-    return { age: age, ageGroup: ageGroup };
+
+    return { age, ageGroup };
+}
+
+function setActionStatus(message, isError = false) {
+    actionStatus.textContent = message;
+    actionStatus.classList.toggle('error', isError);
 }
 
 function updateFooterDate() {
-    const today = new Date().toLocaleDateString('en-US', {
+    tableFooter.textContent = 'Date: ' + new Date().toLocaleDateString('en-US', {
         year: 'numeric',
         month: 'long',
         day: 'numeric'
     });
-    tableFooter.textContent = 'Date: ' + today;
 }
 
 function buildDetailsElement(member) {
@@ -79,7 +94,7 @@ function buildDetailsElement(member) {
     const grid = document.createElement('div');
     grid.className = 'details-grid';
 
-    fields.forEach(item => {
+    fields.forEach((item) => {
         const box = document.createElement('div');
         box.className = item.full ? 'detail-box full-span' : 'detail-box';
 
@@ -87,19 +102,16 @@ function buildDetailsElement(member) {
         label.className = 'detail-label';
         label.textContent = item.label;
 
-        const val = document.createElement('span');
-        val.className = 'detail-value';
-        val.textContent = displayValue(item.value);
+        const value = document.createElement('span');
+        value.className = 'detail-value';
+        value.textContent = displayValue(item.value);
 
-        box.appendChild(label);
-        box.appendChild(val);
+        box.append(label, value);
         grid.appendChild(box);
     });
 
     return grid;
 }
-  '</div>';
-
 
 function openEditModal(member) {
     document.getElementById('editMemberId').value = member.id;
@@ -117,6 +129,7 @@ function openEditModal(member) {
     document.getElementById('editWorkStatus').value = member.work_status || '';
     document.getElementById('editAddress').value = member.address || '';
     editModal.hidden = false;
+    document.getElementById('editLastName').focus();
 }
 
 function closeEditModal() {
@@ -124,8 +137,10 @@ function closeEditModal() {
 }
 
 async function deleteMember(member) {
-    const confirmed = confirm('Are you sure you want to delete ' + member.fullName + '? This cannot be undone.');
-    if (!confirmed) return;
+    if (!confirm(`Delete ${member.fullName}? This cannot be undone.`)) return;
+
+    const deleteButton = document.querySelector(`[data-delete-id="${member.id}"]`);
+    if (deleteButton) deleteButton.disabled = true;
 
     const { error } = await db
         .from('pwd_members')
@@ -133,18 +148,18 @@ async function deleteMember(member) {
         .eq('id', member.id);
 
     if (error) {
-        alert('Error deleting member: ' + error.message);
+        setActionStatus(`Unable to delete member: ${error.message}`, true);
+        if (deleteButton) deleteButton.disabled = false;
         return;
     }
 
-    if (expandedMemberId === member.id) {
-        expandedMemberId = null;
-    }
+    if (expandedMemberId === member.id) expandedMemberId = null;
+    setActionStatus(`${member.fullName} was deleted.`);
     await fetchMembers();
 }
 
-editForm.addEventListener('submit', async (e) => {
-    e.preventDefault();
+editForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
 
     const memberId = Number(document.getElementById('editMemberId').value);
     const birthDateVal = document.getElementById('editBirthDate').value;
@@ -157,7 +172,7 @@ editForm.addEventListener('submit', async (e) => {
         suffix: document.getElementById('editSuffix').value.trim() || null,
         pwd_id_number: document.getElementById('editPwdId').value.trim() || null,
         birth_date: birthDateVal || null,
-        age: age,
+        age,
         age_group: ageGroup,
         gender: document.getElementById('editGender').value,
         disability_type: document.getElementById('editDisabilityType').value,
@@ -171,185 +186,262 @@ editForm.addEventListener('submit', async (e) => {
         .eq('id', memberId);
 
     if (memberError) {
-        alert('Error updating member: ' + memberError.message);
+        setActionStatus(`Unable to update member: ${memberError.message}`, true);
         return;
     }
 
-    const eduLevel = document.getElementById('editEducationLevel').value;
-    const eduStatus = document.getElementById('editEducationStatus').value;
-    const workStatus = document.getElementById('editWorkStatus').value;
+    const educationPayload = {
+        member_id: memberId,
+        education_level: document.getElementById('editEducationLevel').value || null,
+        education_status: document.getElementById('editEducationStatus').value || null,
+        work_status: document.getElementById('editWorkStatus').value || null
+    };
 
-    if (eduLevel || eduStatus || workStatus) {
-        const { data: existingEdu } = await db
-            .from('educational_backgrounds')
-            .select('id')
-            .eq('member_id', memberId)
-            .maybeSingle();
+    const { data: existingEducation } = await db
+        .from('educational_backgrounds')
+        .select('id')
+        .eq('member_id', memberId)
+        .maybeSingle();
 
-        const eduPayload = {
-            member_id: memberId,
-            education_level: eduLevel || 'No formal education',
-            education_status: eduStatus || 'Completed',
-            work_status: workStatus || 'Able to work'
-        };
+    const educationResult = existingEducation
+        ? await db.from('educational_backgrounds').update(educationPayload).eq('id', existingEducation.id)
+        : await db.from('educational_backgrounds').insert([educationPayload]);
 
-        if (existingEdu && existingEdu.id) {
-            await db
-                .from('educational_backgrounds')
-                .update(eduPayload)
-                .eq('id', existingEdu.id);
-        } else {
-            await db
-                .from('educational_backgrounds')
-                .insert([eduPayload]);
-        }
+    if (educationResult.error) {
+        setActionStatus(`Member updated, but education details failed: ${educationResult.error.message}`, true);
+    } else {
+        setActionStatus('Member information updated successfully.');
     }
 
     closeEditModal();
     await fetchMembers();
 });
 
-async function fetchMembers() {
-    memberCount.textContent = 'Loading members from database...';
+function updateStatistics() {
+    const minors = allMembers.filter((member) => Number(member.age) < 18).length;
+    const ableToWork = allMembers.filter((member) => member.work_status === 'Able to work').length;
+    const disabilityTypes = new Set(
+        allMembers.map((member) => member.disability_type).filter(Boolean)
+    ).size;
 
-    const [membersRes, educationRes] = await Promise.all([
+    document.getElementById('totalMemberCount').textContent = allMembers.length;
+    document.getElementById('minorMemberCount').textContent = minors;
+    document.getElementById('ableMemberCount').textContent = ableToWork;
+    document.getElementById('disabilityTypeCount').textContent = disabilityTypes;
+}
+
+function populateDisabilityFilter() {
+    const selected = disabilityFilter.value;
+    const disabilities = [...new Set(allMembers.map((member) => member.disability_type).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b));
+
+    disabilityFilter.innerHTML = '<option value="">All disabilities</option>';
+    disabilities.forEach((disability) => {
+        const option = document.createElement('option');
+        option.value = disability;
+        option.textContent = disability;
+        disabilityFilter.appendChild(option);
+    });
+    disabilityFilter.value = disabilities.includes(selected) ? selected : '';
+}
+
+async function fetchMembers() {
+    memberCount.textContent = 'Loading member records…';
+
+    const [membersResult, educationResult] = await Promise.all([
         db.from('pwd_members').select('*').order('id', { ascending: true }),
         db.from('educational_backgrounds').select('*')
     ]);
 
-    if (membersRes.error) {
+    if (membersResult.error) {
         memberTableBody.innerHTML = '';
-        memberCount.textContent = 'Database Error: ' + membersRes.error.message;
+        memberCount.textContent = 'Database Error: ' + membersResult.error.message;
+        setActionStatus('Unable to load members.', true);
         return;
     }
 
     const educationByMember = new Map();
-    (educationRes.data || []).forEach(edu => {
-        if (edu.member_id !== null && edu.member_id !== undefined) {
-            educationByMember.set(Number(edu.member_id), edu);
+    (educationResult.data || []).forEach((education) => {
+        if (education.member_id !== null && education.member_id !== undefined) {
+            educationByMember.set(Number(education.member_id), education);
         }
     });
 
-    allMembers = (membersRes.data || []).map(member => {
-        const edu = educationByMember.get(Number(member.id)) || {};
+    allMembers = (membersResult.data || []).map((member) => {
+        const education = educationByMember.get(Number(member.id)) || {};
         const merged = {
             ...member,
-            education_level: member.education_level || edu.education_level || null,
-            school_name: member.school_name || edu.school_name || null,
-            course: member.course || edu.course || null,
-            education_status: member.education_status || edu.education_status || null,
-            education_year: member.education_year || edu.education_year || null,
-            skills: member.skills || edu.skills || null,
-            work_status: member.work_status || edu.work_status || null,
-            work_reason: member.work_reason || edu.work_reason || null
+            education_level: member.education_level || education.education_level || null,
+            school_name: member.school_name || education.school_name || null,
+            course: member.course || education.course || null,
+            education_status: member.education_status || education.education_status || null,
+            education_year: member.education_year || education.education_year || null,
+            skills: member.skills || education.skills || null,
+            work_status: member.work_status || education.work_status || null,
+            work_reason: member.work_reason || education.work_reason || null
         };
-        return {
-            ...merged,
-            fullName: formatFullName(merged)
-        };
+
+        if (merged.age === null || merged.age === undefined) {
+            merged.age = calculateAgeInfo(merged.birth_date).age;
+        }
+        return { ...merged, fullName: formatFullName(merged) };
     });
 
+    populateDisabilityFilter();
+    updateStatistics();
     renderMembers();
 }
 
-function renderMembers() {
+function getFilteredMembers() {
     const query = searchInput.value.trim().toLocaleLowerCase();
-    const matches = allMembers.filter(member => {
+    const disability = disabilityFilter.value;
+    const workStatus = workFilter.value;
+
+    const matches = allMembers.filter((member) => {
+        if (disability && member.disability_type !== disability) return false;
+        if (workStatus === 'Not recorded' && member.work_status) return false;
+        if (workStatus && workStatus !== 'Not recorded' && member.work_status !== workStatus) return false;
+
         const searchableValues = [
-            member.pwd_id_number,
-            member.fullName,
-            member.last_name,
-            member.first_name,
-            member.middle_name,
-            member.suffix,
-            member.birth_date,
-            member.age,
-            member.age_group,
-            member.gender,
-            member.disability_type,
-            member.disability_category,
-            member.address,
-            member.contact_number,
-            member.education_level,
-member.school_name,
-member.course,
-member.education_status,
-member.education_year,
-member.skills,
-member.work_status,
-member.work_reason
-];
-return searchableValues.some(value =>
-displayValue(value).toLocaleLowerCase().includes(query)
-);
-});
-memberTableBody.innerHTML = '';
-memberCount.textContent = allMembers.length
-? 'Showing ' + matches.length + ' of ' + allMembers.length + ' registered member' + (allMembers.length === 1 ? '' : 's')
-: 'No members registered yet.';
-    matches.forEach(member => {
+            member.pwd_id_number, member.fullName, member.last_name, member.first_name,
+            member.middle_name, member.suffix, member.birth_date, member.age,
+            member.age_group, member.gender, member.disability_type,
+            member.disability_category, member.address, member.contact_number,
+            member.education_level, member.school_name, member.course,
+            member.education_status, member.education_year, member.skills,
+            member.work_status, member.work_reason
+        ];
+        return !query || searchableValues.some((value) =>
+            displayValue(value).toLocaleLowerCase().includes(query)
+        );
+    });
+
+    return matches.sort((a, b) => {
+        switch (memberSort.value) {
+            case 'name-desc':
+                return b.fullName.localeCompare(a.fullName);
+            case 'age-asc':
+                return (a.age ?? 999) - (b.age ?? 999);
+            case 'age-desc':
+                return (b.age ?? -1) - (a.age ?? -1);
+            case 'id-asc':
+                return String(a.pwd_id_number || '').localeCompare(String(b.pwd_id_number || ''), undefined, { numeric: true });
+            default:
+                return a.fullName.localeCompare(b.fullName);
+        }
+    });
+}
+
+function getInitials(member) {
+    const first = String(member.first_name || '').trim().charAt(0);
+    const last = String(member.last_name || '').trim().charAt(0);
+    return (first + last).toUpperCase() || 'NA';
+}
+
+function renderMembers() {
+    displayedMatches = getFilteredMembers();
+    memberTableBody.innerHTML = '';
+
+    if (allMembers.length === 0) {
+        memberCount.textContent = 'No members registered yet.';
+    } else if (displayedMatches.length === 0) {
+        memberCount.textContent = 'No members match your filters.';
+    } else {
+        memberCount.textContent = `Showing ${displayedMatches.length} of ${allMembers.length} registered member${allMembers.length === 1 ? '' : 's'}`;
+    }
+
+    if (displayedMatches.length === 0) {
+        const emptyRow = document.createElement('tr');
+        const emptyCell = document.createElement('td');
+        emptyCell.colSpan = 6;
+        emptyCell.className = 'admin-empty';
+        emptyCell.textContent = allMembers.length ? 'Try changing the search or filters.' : 'Register a member to get started.';
+        emptyRow.appendChild(emptyCell);
+        memberTableBody.appendChild(emptyRow);
+        return;
+    }
+
+    displayedMatches.forEach((member) => {
         const isExpanded = expandedMemberId === member.id;
         const row = document.createElement('tr');
         row.className = 'member-summary-row';
 
-        const tdId = document.createElement('td');
-        tdId.textContent = displayValue(member.pwd_id_number);
+        const idCell = document.createElement('td');
+        idCell.textContent = displayValue(member.pwd_id_number);
 
-        const tdName = document.createElement('td');
-        const nameBtn = document.createElement('button');
-        nameBtn.type = 'button';
-        nameBtn.className = 'member-name-btn';
-        nameBtn.setAttribute('aria-expanded', String(isExpanded));
-        nameBtn.textContent = member.fullName;
-        tdName.appendChild(nameBtn);
+        const nameCell = document.createElement('td');
+        const identity = document.createElement('div');
+        identity.className = 'member-identity';
+        const avatar = document.createElement('span');
+        avatar.className = 'member-avatar';
+        avatar.textContent = getInitials(member);
+        const nameCopy = document.createElement('div');
+        nameCopy.className = 'member-name-copy';
+        const nameButton = document.createElement('button');
+        nameButton.type = 'button';
+        nameButton.className = 'member-name-btn';
+        nameButton.setAttribute('aria-expanded', String(isExpanded));
+        nameButton.textContent = member.fullName;
+        const meta = document.createElement('span');
+        meta.className = 'member-meta';
+        meta.textContent = `${displayValue(member.age)} years old • ${displayValue(member.gender)}`;
+        nameCopy.append(nameButton, meta);
+        identity.append(avatar, nameCopy);
+        nameCell.appendChild(identity);
 
-        const tdAge = document.createElement('td');
-        tdAge.textContent = displayValue(member.age);
+        const disabilityCell = document.createElement('td');
+        const disabilityBadge = document.createElement('span');
+        disabilityBadge.className = 'member-badge';
+        disabilityBadge.textContent = displayValue(member.disability_type);
+        disabilityCell.appendChild(disabilityBadge);
 
-        const tdGender = document.createElement('td');
-        tdGender.textContent = displayValue(member.gender);
+        const educationCell = document.createElement('td');
+        const educationBadge = document.createElement('span');
+        educationBadge.className = 'member-badge';
+        educationBadge.textContent = displayValue(member.education_level);
+        educationCell.appendChild(educationBadge);
 
-        const tdDisability = document.createElement('td');
-        tdDisability.textContent = displayValue(member.disability_type);
+        const workCell = document.createElement('td');
+        const workBadge = document.createElement('span');
+        workBadge.className = 'member-badge work-badge';
+        if (member.work_status === 'Able to work') workBadge.classList.add('able');
+        else if (member.work_status === 'Unable to work') workBadge.classList.add('unable');
+        else workBadge.classList.add('unrecorded');
+        workBadge.textContent = displayValue(member.work_status);
+        workCell.appendChild(workBadge);
 
-        const tdActions = document.createElement('td');
+        const actionsCell = document.createElement('td');
+        actionsCell.className = 'member-actions-cell';
         const actionWrap = document.createElement('div');
         actionWrap.className = 'action-cell';
 
-        const editBtn = document.createElement('button');
-        editBtn.type = 'button';
-        editBtn.className = 'btn-edit';
-        editBtn.textContent = 'Edit';
-        editBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
+        const editButton = document.createElement('button');
+        editButton.type = 'button';
+        editButton.className = 'btn-edit';
+        editButton.textContent = 'Edit';
+        editButton.addEventListener('click', (event) => {
+            event.stopPropagation();
             openEditModal(member);
         });
 
-        const deleteBtn = document.createElement('button');
-        deleteBtn.type = 'button';
-        deleteBtn.className = 'btn-delete';
-        deleteBtn.textContent = 'Delete';
-        deleteBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
+        const deleteButton = document.createElement('button');
+        deleteButton.type = 'button';
+        deleteButton.className = 'btn-delete';
+        deleteButton.dataset.deleteId = member.id;
+        deleteButton.textContent = 'Delete';
+        deleteButton.addEventListener('click', (event) => {
+            event.stopPropagation();
             deleteMember(member);
         });
 
-        actionWrap.appendChild(editBtn);
-        actionWrap.appendChild(deleteBtn);
-        tdActions.appendChild(actionWrap);
+        actionWrap.append(editButton, deleteButton);
+        actionsCell.appendChild(actionWrap);
 
-        row.appendChild(tdId);
-        row.appendChild(tdName);
-        row.appendChild(tdAge);
-        row.appendChild(tdGender);
-        row.appendChild(tdDisability);
-        row.appendChild(tdActions);
-
+        row.append(nameCell, idCell, disabilityCell, educationCell, workCell, actionsCell);
         row.addEventListener('click', () => {
             expandedMemberId = expandedMemberId === member.id ? null : member.id;
             renderMembers();
         });
-
         memberTableBody.appendChild(row);
 
         if (isExpanded) {
@@ -362,17 +454,54 @@ memberCount.textContent = allMembers.length
             memberTableBody.appendChild(detailsRow);
         }
     });
-
 }
-if (allMembers.length && matches.length === 0) {
-memberCount.textContent = 'No members match your search.';
+
+function exportCsv() {
+    if (displayedMatches.length === 0) {
+        setActionStatus('No members available to export.', true);
+        return;
+    }
+
+    const headers = ['PWD ID', 'Full Name', 'Age', 'Gender', 'Disability', 'Work Ability', 'Contact Number', 'Address'];
+    const rows = displayedMatches.map((member) => [
+        member.pwd_id_number,
+        member.fullName,
+        member.age,
+        member.gender,
+        member.disability_type,
+        member.work_status,
+        member.contact_number,
+        member.address
+    ]);
+
+    const csv = [headers, ...rows]
+        .map((row) => row.map((value) => `"${String(value ?? '').replace(/"/g, '""')}"`).join(','))
+        .join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `pwd-members-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    setActionStatus(`Exported ${displayedMatches.length} member record${displayedMatches.length === 1 ? '' : 's'}.`);
 }
 
 closeEditModalBtn.addEventListener('click', closeEditModal);
 cancelEditBtn.addEventListener('click', closeEditModal);
-editModal.addEventListener('click', (e) => {
-if (e.target === editModal) closeEditModal();
+editModal.addEventListener('click', (event) => {
+    if (event.target === editModal) closeEditModal();
+});
+document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !editModal.hidden) closeEditModal();
 });
 searchInput.addEventListener('input', renderMembers);
+disabilityFilter.addEventListener('change', renderMembers);
+workFilter.addEventListener('change', renderMembers);
+memberSort.addEventListener('change', renderMembers);
+exportMembersBtn.addEventListener('click', exportCsv);
+
 updateFooterDate();
 fetchMembers();
