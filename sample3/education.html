@@ -112,9 +112,10 @@
                                 </div>
                             </fieldset>
 
-                            <label class="full-width" id="reasonField" for="workReason" hidden>
-                                <span>Reason unable to work <em>*</em></span>
-                                <textarea id="workReason" name="workReason" rows="3" placeholder="Please explain the reason"></textarea>
+                            <label class="full-width" id="reasonField" for="workReason">
+                                <span>Reason the member is unable to work <em id="workReasonRequired" hidden>*</em></span>
+                                <textarea id="workReason" name="workReason" rows="3" aria-describedby="workReasonHint" placeholder="Explain why the member is unable to work"></textarea>
+                                <small id="workReasonHint" class="field-hint">Select “Unable to work” to enter a reason.</small>
                             </label>
                         </div>
 

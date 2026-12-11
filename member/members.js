@@ -51,7 +51,7 @@ function buildDetailsHtml(member) {
         { label: 'Work Ability', value: member.work_status },
         { label: 'Address', value: member.address, full: true },
         { label: 'Skills / Training / Certificates', value: member.skills, full: true },
-        { label: 'Reason Unable to Work', value: member.work_reason, full: true }
+        { label: 'Reason the Member Is Unable to Work', value: member.work_reason, full: true }
     ];
 
     return `
@@ -62,6 +62,9 @@ function buildDetailsHtml(member) {
                     <span class="detail-value">${escapeHtml(displayValue(item.value))}</span>
                 </div>
             `).join('')}
+            <a class="education-detail-link full-span" href="../sample3/education.html?memberId=${encodeURIComponent(String(member.id))}">
+                Edit educational background →
+            </a>
         </div>
     `;
 }
@@ -140,11 +143,22 @@ function renderMembers() {
             <td>${escapeHtml(displayValue(member.age))}</td>
             <td>${escapeHtml(displayValue(member.gender))}</td>
             <td>${escapeHtml(displayValue(member.disability_type))}</td>
+            <td class="member-actions-cell">
+                <button type="button" class="member-delete-btn" aria-label="Delete ${escapeHtml(member.fullName)}" title="Delete member">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M9 3h6l1 2h4v2H4V5h4l1-2zm-3 6h12l-1 12H7L6 9zm3 2v8h2v-8H9zm4 0v8h2v-8h-2z"/>
+                    </svg>
+                </button>
+            </td>
         `;
 
         row.addEventListener('click', () => {
             expandedMemberId = expandedMemberId === member.id ? null : member.id;
             renderMembers();
+        });
+        row.querySelector('.member-delete-btn').addEventListener('click', event => {
+            event.stopPropagation();
+            deleteMember(member, event.currentTarget);
         });
 
         memberTableBody.appendChild(row);
@@ -152,13 +166,45 @@ function renderMembers() {
         if (isExpanded) {
             const detailsRow = document.createElement('tr');
             detailsRow.className = 'member-details-row';
-            detailsRow.innerHTML = `<td colspan="5">${buildDetailsHtml(member)}</td>`;
+            detailsRow.innerHTML = `<td colspan="6">${buildDetailsHtml(member)}</td>`;
             memberTableBody.appendChild(detailsRow);
         }
     });
 
     if (allMembers.length && matches.length === 0) {
         memberCount.textContent = 'No members match your search.';
+    }
+}
+
+async function deleteMember(member, button) {
+    const confirmed = window.confirm(
+        `Delete ${member.fullName} from the member records? This action cannot be undone.`
+    );
+    if (!confirmed) return;
+
+    const actionStatus = document.getElementById('memberActionStatus');
+    actionStatus.classList.remove('error');
+    actionStatus.textContent = `Deleting ${member.fullName}...`;
+    button.disabled = true;
+
+    try {
+        const { error } = await db
+            .from('pwd_members')
+            .delete()
+            .eq('id', member.id)
+            .select('id')
+            .single();
+
+        if (error) throw error;
+
+        allMembers = allMembers.filter(item => item.id !== member.id);
+        if (expandedMemberId === member.id) expandedMemberId = null;
+        renderMembers();
+        actionStatus.textContent = `${member.fullName} was deleted.`;
+    } catch (error) {
+        actionStatus.textContent = `Unable to delete ${member.fullName}: ${error.message || 'Please try again.'}`;
+        actionStatus.classList.add('error');
+        button.disabled = false;
     }
 }
 

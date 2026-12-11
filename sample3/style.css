@@ -61,6 +61,18 @@
     resize: vertical;
 }
 
+.education-form textarea:disabled {
+    background: #f0f1f5;
+    color: #858a9e;
+    cursor: not-allowed;
+}
+
+.education-form .field-hint {
+    color: #858a9e;
+    font-size: 9px;
+    font-weight: 400;
+}
+
 .education-form .work-options {
     display: flex;
     flex-wrap: wrap;

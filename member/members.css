@@ -11,6 +11,16 @@
     font-size: 10px;
 }
 
+.member-action-status {
+    margin: 5px 0 0;
+    color: #3c9b72;
+    font-size: 10px;
+}
+
+.member-action-status.error {
+    color: #a43845;
+}
+
 .db-table {
     table-layout: auto;
 }
@@ -46,6 +56,45 @@
 .db-table .member-name-btn:focus-visible {
     outline: 2px solid #626fea;
     outline-offset: 3px;
+}
+
+.db-table .member-actions-cell {
+    width: 52px;
+    text-align: center;
+}
+
+.db-table .member-delete-btn {
+    width: 32px;
+    height: 32px;
+    display: inline-grid;
+    place-items: center;
+    padding: 0;
+    border: 1px solid #f1dadd;
+    border-radius: 7px;
+    background: #fff7f7;
+    color: #c24e59;
+    cursor: pointer;
+}
+
+.db-table .member-delete-btn:hover {
+    border-color: #e7b9be;
+    background: #ffeded;
+}
+
+.db-table .member-delete-btn:focus-visible {
+    outline: 2px solid #c24e59;
+    outline-offset: 2px;
+}
+
+.db-table .member-delete-btn:disabled {
+    opacity: .55;
+    cursor: wait;
+}
+
+.db-table .member-delete-btn svg {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
 }
 
 .db-table .member-details-row td {
@@ -88,6 +137,19 @@
     color: #4a4f65;
     font-size: 11px;
     overflow-wrap: anywhere;
+}
+
+.education-detail-link {
+    grid-column: 1 / -1;
+    width: fit-content;
+    color: #626fea;
+    font-size: 10px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.education-detail-link:hover {
+    text-decoration: underline;
 }
 
 .admin-empty {

@@ -3,13 +3,27 @@ const formMessage = document.getElementById('formMessage');
 const formOutput = document.getElementById('formOutput');
 const outputDetails = document.getElementById('outputDetails');
 const submitButton = document.getElementById('submitButton');
-const reasonField = document.getElementById('reasonField');
 const workReasonInput = document.getElementById('workReason');
-const memberId = sessionStorage.getItem('pendingEducationMemberId');
+const workReasonRequired = document.getElementById('workReasonRequired');
+const workReasonHint = document.getElementById('workReasonHint');
+const requestedMemberId = new URLSearchParams(window.location.search).get('memberId');
+const memberId = requestedMemberId || sessionStorage.getItem('pendingEducationMemberId');
 
 function showFormMessage(message) {
     formMessage.textContent = message;
     formMessage.hidden = !message;
+}
+
+function getEducationErrorMessage(action, error) {
+    const detail = String(error?.message || '');
+    const missingColumn = /column\s+[\w."]+\s+does not exist/i.test(detail) ||
+        /could not find the .* column .* in the schema cache/i.test(detail);
+
+    if (missingColumn) {
+        return 'The education fields are missing from the database. Run supabase-education-columns.sql in the Supabase SQL Editor, then reload this page.';
+    }
+
+    return `Unable to ${action}: ${detail || 'Please try again.'}`;
 }
 
 function escapeHtml(value) {
@@ -21,11 +35,20 @@ function escapeHtml(value) {
         .replace(/'/g, '&#39;');
 }
 
+function setFormDisabled(disabled) {
+    educationForm.querySelectorAll('input, select, textarea, button').forEach(control => {
+        control.disabled = disabled;
+    });
+}
+
 function toggleWorkReason() {
     const unableToWork = educationForm.querySelector('input[name="workStatus"]:checked')?.value === 'Unable to work';
-    reasonField.hidden = !unableToWork;
     workReasonInput.required = unableToWork;
-    if (!unableToWork) workReasonInput.value = '';
+    workReasonInput.disabled = !unableToWork;
+    workReasonRequired.hidden = !unableToWork;
+    workReasonHint.textContent = unableToWork
+        ? 'Required: explain why the member is unable to work.'
+        : 'Select “Unable to work” to enter a reason.';
 }
 
 function populateForm(member) {
@@ -35,14 +58,11 @@ function populateForm(member) {
     document.getElementById('educationStatus').value = member.education_status || '';
     document.getElementById('educationYear').value = member.education_year || '';
     document.getElementById('skills').value = member.skills || '';
-    document.getElementById('workReason').value = member.work_reason || '';
+    workReasonInput.value = member.work_reason || '';
 
-    const workStatus = member.work_status;
-    if (workStatus) {
-        const statusInput = Array.from(educationForm.querySelectorAll('input[name="workStatus"]'))
-            .find(input => input.value === workStatus);
-        if (statusInput) statusInput.checked = true;
-    }
+    const statusInput = Array.from(educationForm.querySelectorAll('input[name="workStatus"]'))
+        .find(input => input.value === member.work_status);
+    if (statusInput) statusInput.checked = true;
 
     toggleWorkReason();
 }
@@ -56,7 +76,7 @@ function renderSavedDetails(member) {
         ['Year graduated or last attended', member.education_year],
         ['Skills, training, or certificates', member.skills],
         ['Work ability', member.work_status],
-        ['Reason unable to work', member.work_reason]
+        ['Reason the member is unable to work', member.work_reason]
     ];
 
     outputDetails.innerHTML = details.map(([label, value]) => `
@@ -69,12 +89,13 @@ function renderSavedDetails(member) {
 
 async function loadMemberEducation() {
     if (!memberId) {
-        showFormMessage('No member is selected. Start from member registration to add educational background.');
-        educationForm.querySelectorAll('input, select, textarea, button').forEach(control => {
-            control.disabled = true;
-        });
+        showFormMessage('Select a member from the Members page or start by registering a new member.');
+        setFormDisabled(true);
         return;
     }
+
+    setFormDisabled(true);
+    showFormMessage('');
 
     try {
         const { data: member, error } = await db
@@ -84,12 +105,13 @@ async function loadMemberEducation() {
             .single();
 
         if (error) throw error;
+
         populateForm(member);
+        setFormDisabled(false);
+        toggleWorkReason();
     } catch (error) {
-        showFormMessage(`Unable to load the member's education details: ${error.message || 'Please try again.'}`);
-        educationForm.querySelectorAll('input, select, textarea, button').forEach(control => {
-            control.disabled = true;
-        });
+        showFormMessage(getEducationErrorMessage("load the member's education details", error));
+        setFormDisabled(true);
     }
 }
 
@@ -100,20 +122,22 @@ educationForm.querySelectorAll('input[name="workStatus"]').forEach(input => {
 document.getElementById('editButton').addEventListener('click', () => {
     formOutput.hidden = true;
     educationForm.hidden = false;
+    showFormMessage('');
 });
 
 educationForm.addEventListener('submit', async event => {
     event.preventDefault();
     showFormMessage('');
 
-    if (!educationForm.reportValidity()) return;
-
     if (!memberId) {
-        showFormMessage('No member is selected. Start from member registration to add educational background.');
+        showFormMessage('Select a member from the Members page or start by registering a new member.');
         return;
     }
 
+    if (!educationForm.reportValidity()) return;
+
     const educationYear = document.getElementById('educationYear').value;
+    const workStatus = educationForm.querySelector('input[name="workStatus"]:checked').value;
     const education = {
         education_level: document.getElementById('educationLevel').value,
         school_name: document.getElementById('schoolName').value.trim() || null,
@@ -121,12 +145,12 @@ educationForm.addEventListener('submit', async event => {
         education_status: document.getElementById('educationStatus').value,
         education_year: educationYear ? Number(educationYear) : null,
         skills: document.getElementById('skills').value.trim() || null,
-        work_status: educationForm.querySelector('input[name="workStatus"]:checked').value,
-        work_reason: workReasonInput.value.trim() || null
+        work_status: workStatus,
+        work_reason: workStatus === 'Unable to work' ? workReasonInput.value.trim() || null : null
     };
 
     submitButton.disabled = true;
-    submitButton.textContent = 'Saving…';
+    submitButton.textContent = 'Saving...';
 
     try {
         const { data: savedMember, error } = await db
@@ -142,12 +166,11 @@ educationForm.addEventListener('submit', async event => {
         educationForm.hidden = true;
         formOutput.hidden = false;
     } catch (error) {
-        showFormMessage(`Unable to save education details: ${error.message || 'Please try again.'}`);
+        showFormMessage(getEducationErrorMessage('save education details', error));
     } finally {
         submitButton.disabled = false;
         submitButton.textContent = 'Save education details';
     }
 });
 
-toggleWorkReason();
 loadMemberEducation();

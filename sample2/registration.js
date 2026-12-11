@@ -8,8 +8,18 @@ const provinceSelect = document.getElementById('province');
 const citySelect = document.getElementById('cityMunicipality');
 const barangaySelect = document.getElementById('barangay');
 const classificationResult = document.getElementById('classificationResult');
+const birthDateInput = document.getElementById('birthDate');
 
 const sortByName = (items) => [...items].sort((a, b) => a.name.localeCompare(b.name));
+
+function getLocalDateInputValue(date) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+}
+
+birthDateInput.max = getLocalDateInputValue(new Date());
 
 function setOptions(select, placeholder, items) {
     select.innerHTML = `<option value="">${placeholder}</option>`;
@@ -138,7 +148,7 @@ document.getElementById('nextBtn').addEventListener('click', async function () {
     const middleName = document.getElementById('middleName').value.trim();
     const suffix = document.getElementById('suffix').value.trim();
     const pwdIdNumber = document.getElementById('pwdIdNumber').value.trim();
-    const birthDate = document.getElementById('birthDate').value.trim();
+    const birthDate = birthDateInput.value;
     const gender = document.getElementById('gender').value;
     const disabilityType = document.getElementById('disabilityType').value;
     const address = buildAddress();
@@ -168,6 +178,13 @@ document.getElementById('nextBtn').addEventListener('click', async function () {
         return;
     }
 
+    const today = new Date();
+    const todayAtMidnight = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    if (dob > todayAtMidnight) {
+        classificationResult.innerHTML = '<p class="error">Birth date cannot be in the future.</p>';
+        return;
+    }
+
     const escapeHtml = (value) => value
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
@@ -175,7 +192,6 @@ document.getElementById('nextBtn').addEventListener('click', async function () {
         .replace(/"/g, '&quot;')
         .replace(/'/g, "&#039;");
 
-    const today = new Date();
     let age = today.getFullYear() - dob.getFullYear();
     const monthDiff = today.getMonth() - dob.getMonth();
     if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < dob.getDate())) {
