@@ -48,10 +48,15 @@ input {
     justify-content: space-between;
     overflow: hidden;
     padding: 34px;
-    background:
+    background-color: var(--navy);
+    background-image:
         radial-gradient(circle at 82% 76%, rgba(108, 121, 239, .26) 0 85px, transparent 86px),
         radial-gradient(circle at 95% 91%, rgba(108, 121, 239, .14) 0 150px, transparent 151px),
-        linear-gradient(145deg, var(--navy), var(--navy-light));
+        linear-gradient(145deg, rgba(27, 32, 56, .84), rgba(43, 49, 83, .67)),
+        url("login-background.jpg");
+    background-size: auto, auto, cover, cover;
+    background-position: 82% 76%, 95% 91%, center, 85% center;
+    background-repeat: no-repeat;
     color: #fff;
 }
 
