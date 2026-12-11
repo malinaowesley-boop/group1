@@ -174,6 +174,7 @@ function renderMemberRows() {
 
         return values.some(value => displayValue(value).toLocaleLowerCase().includes(query));
     });
+
     const resultLabel = query
         ? `Showing ${filteredMembers.length} matching member${filteredMembers.length === 1 ? '' : 's'}`
         : `Latest ${Math.min(filteredMembers.length, 8)} of ${filteredMembers.length} member${filteredMembers.length === 1 ? '' : 's'}`;
@@ -202,48 +203,65 @@ function renderMemberRows() {
                 <td>${escapeHtml(displayValue(member.pwd_id_number))}</td>
                 <td>${escapeHtml(displayValue(member.disability_type))}</td>
                 <td>${escapeHtml(displayValue(member.education_level))}</td>
-                <td><span class="admin-badge ${workClass}">${escapeHtml(workStatus)}</span></td>
-            </tr>
-        `;
-    }).join('');
+${escapeHtml(workStatus)}
+`;
+}).join('');
 }
-
 async function loadAdminMembers() {
-    const status = document.getElementById('adminStatus');
-    status.textContent = 'Loading member data…';
-    status.classList.remove('error');
-
-    try {
-        const { data, error } = await db
-            .from('pwd_members')
-            .select('*')
-            .order('id', { ascending: false });
-
-        if (error) {
-            throw error;
-        }
-
-        dashboardMembers = data || [];
-        renderStatistics(dashboardMembers);
-        renderAttainment(dashboardMembers);
-        renderMemberRows();
-        status.textContent = '';
-    } catch (error) {
-        dashboardMembers = [];
-        renderStatistics(dashboardMembers);
-        renderAttainment(dashboardMembers);
-        renderMemberRows();
-        status.textContent = `Unable to load member data: ${error.message || 'Please try again.'}`;
-        status.classList.add('error');
-    }
+const status = document.getElementById('adminStatus');
+status.textContent = 'Loading member data…';
+status.classList.remove('error');
+try {
+const [membersRes, educationRes] = await Promise.all([
+db.from('pwd_members').select('').order('id', { ascending: false }),
+db.from('educational_backgrounds').select('')
+]);
+if (membersRes.error) {
+throw membersRes.error;
 }
+if (educationRes.error) {
+throw educationRes.error;
+}
+const educationByMember = new Map();
+(educationRes.data || []).forEach(edu => {
+if (edu.member_id !== null && edu.member_id !== undefined) {
+educationByMember.set(Number(edu.member_id), edu);
+}
+});
+dashboardMembers = (membersRes.data || []).map(member => {
+const edu = educationByMember.get(Number(member.id)) || {};
+return {
+...member,
+education_level: member.education_level || edu.education_level || null,
+education_status: member.education_status || edu.education_status || null,
+work_status: member.work_status || edu.work_status || null,
+school_name: member.school_name || edu.school_name || null,
+course: member.course || edu.course || null,
+education_year: member.education_year || edu.education_year || null,
+skills: member.skills || edu.skills || null,
+work_reason: member.work_reason || edu.work_reason || null
+};
+});
+renderStatistics(dashboardMembers);
+renderAttainment(dashboardMembers);
+renderMemberRows();
+status.textContent = '';
+} catch (error) {
+dashboardMembers = [];
+renderStatistics(dashboardMembers);
+renderAttainment(dashboardMembers);
+renderMemberRows();
+status.textContent = 'Unable to load member data: ' + (error.message || 'Please try again.');
 
+status.classList.add('error');
+}
+}
 function initializeAdminDashboard() {
-    setAdminProfile();
-    document.getElementById('adminSearch').addEventListener('input', renderMemberRows);
-    document.getElementById('adminLogout').addEventListener('click', () => {
-        localStorage.removeItem('loggedInUser');
-        window.location.href = 'sample2.html';
-    });
-    loadAdminMembers();
+setAdminProfile();
+document.getElementById('adminSearch').addEventListener('input', renderMemberRows);
+document.getElementById('adminLogout').addEventListener('click', () => {
+localStorage.removeItem('loggedInUser');
+window.location.href = 'sample2.html';
+});
+loadAdminMembers();
 }

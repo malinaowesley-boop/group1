@@ -84,6 +84,108 @@
         </main>
     </section>
 
+    <div id="editMemberModal" class="modal-backdrop" hidden>
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+            <div class="modal-header">
+                <h2 id="editModalTitle">Edit Member Information</h2>
+                <button type="button" id="closeEditModal" class="modal-close" aria-label="Close">✕</button>
+            </div>
+            <form id="editMemberForm" class="modal-form">
+                <input type="hidden" id="editMemberId">
+                <div class="modal-grid">
+                    <label>
+                        Last Name
+                        <input type="text" id="editLastName" required>
+                    </label>
+                    <label>
+                        First Name
+                        <input type="text" id="editFirstName" required>
+                    </label>
+                    <label>
+                        Middle Name
+                        <input type="text" id="editMiddleName">
+                    </label>
+                    <label>
+                        Suffix
+                        <input type="text" id="editSuffix">
+                    </label>
+                    <label>
+                        PWD ID Number
+                        <input type="text" id="editPwdId">
+                    </label>
+                    <label>
+                        Birth Date
+                        <input type="date" id="editBirthDate" required>
+                    </label>
+                    <label>
+                        Gender
+                        <select id="editGender" required>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Non-binary">Non-binary</option>
+                            <option value="Prefer not to say">Prefer not to say</option>
+                        </select>
+                    </label>
+                    <label>
+                        Disability Type
+                        <select id="editDisabilityType" required>
+                            <option value="Physical Disability">Physical Disability</option>
+                            <option value="Visual Impairment">Visual Impairment</option>
+                            <option value="Hearing Impairment">Hearing Impairment</option>
+                            <option value="Intellectual Disability">Intellectual Disability</option>
+                            <option value="Mental Health Condition">Mental Health Condition</option>
+                            <option value="Multiple Disabilities">Multiple Disabilities</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </label>
+                    <label>
+                        Contact Number
+                        <input type="tel" id="editContactNumber">
+                    </label>
+                    <label>
+                        Education Level
+                        <select id="editEducationLevel">
+                            <option value="">Not recorded</option>
+                            <option value="Elementary">Elementary</option>
+                            <option value="Junior High School">Junior High School</option>
+                            <option value="Senior High School">Senior High School</option>
+                            <option value="Vocational / Technical">Vocational / Technical</option>
+                            <option value="Some College">Some College</option>
+                            <option value="College Graduate">College Graduate</option>
+                            <option value="Postgraduate">Postgraduate</option>
+                            <option value="No formal education">No formal education</option>
+                        </select>
+                    </label>
+                    <label>
+                        Education Status
+                        <select id="editEducationStatus">
+                            <option value="">Not recorded</option>
+                            <option value="Currently studying">Currently studying</option>
+                            <option value="Completed">Completed</option>
+                            <option value="Did not complete">Did not complete</option>
+                        </select>
+                    </label>
+                    <label>
+                        Work Ability
+                        <select id="editWorkStatus">
+                            <option value="">Not recorded</option>
+                            <option value="Able to work">Able to work</option>
+                            <option value="Unable to work">Unable to work</option>
+                        </select>
+                    </label>
+                    <label class="full-span">
+                        Address
+                        <textarea id="editAddress" rows="2"></textarea>
+                    </label>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" id="cancelEditBtn" class="btn-secondary">Cancel</button>
+                    <button type="submit" class="btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <script src="../supabase-config.js"></script>
     <script src="members.js"></script>
     <script src="../sample2/admin-shell.js"></script>
