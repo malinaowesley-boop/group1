@@ -1529,13 +1529,3 @@ body.admin-mode > #contact {
     }
 }
 
-input[type="date"] {
-  appearance: auto;
-  -webkit-appearance: auto;
-  cursor: pointer;
-}
-
-input[type="date"]::-webkit-calendar-picker-indicator {
-  cursor: pointer;
-  opacity: 0.75;
-}

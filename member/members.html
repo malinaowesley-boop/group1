@@ -207,6 +207,28 @@
                         </select>
                     </label>
                     <label>
+                        Grade / Year Level
+                        <select id="editGradeLevelNum">
+                            <option value="">N/A</option>
+                            <option value="1">Grade 1</option>
+                            <option value="2">Grade 2</option>
+                            <option value="3">Grade 3</option>
+                            <option value="4">Grade 4</option>
+                            <option value="5">Grade 5</option>
+                            <option value="6">Grade 6</option>
+                            <option value="7">Grade 7</option>
+                            <option value="8">Grade 8</option>
+                            <option value="9">Grade 9</option>
+                            <option value="10">Grade 10</option>
+                            <option value="11">Grade 11</option>
+                            <option value="12">Grade 12</option>
+                            <option value="13">1st Year College</option>
+                            <option value="14">2nd Year College</option>
+                            <option value="15">3rd Year College</option>
+                            <option value="16">4th Year College</option>
+                        </select>
+                    </label>
+                    <label>
                         Education Status
                         <select id="editEducationStatus">
                             <option value="">Not recorded</option>
@@ -223,44 +245,43 @@
                             <option value="Unable to work">Unable to work</option>
                         </select>
                     </label>
-                            <div class="full-span">
-          <span class="field-section-label">Address</span>
-          <div class="address-grid">
-            <label>
-              Region *
-              <select id="editRegion" required>
-                <option value="">Select region</option>
-              </select>
-            </label>
+                    <div class="full-span">
+                        <span class="field-section-label">Address</span>
+                        <div class="address-grid">
+                            <label>
+                                Region *
+                                <select id="editRegion" required>
+                                    <option value="">Select region</option>
+                                </select>
+                            </label>
 
-            <label>
-              Province
-              <select id="editProvince" disabled>
-                <option value="">Select region first</option>
-              </select>
-            </label>
+                            <label>
+                                Province
+                                <select id="editProvince" disabled>
+                                    <option value="">Select region first</option>
+                                </select>
+                            </label>
 
-            <label>
-              City / Municipality *
-              <select id="editCity" disabled required>
-                <option value="">Select province or region first</option>
-              </select>
-            </label>
+                            <label>
+                                City / Municipality *
+                                <select id="editCity" disabled required>
+                                    <option value="">Select province or region first</option>
+                                </select>
+                            </label>
 
-            <label>
-              Barangay *
-              <select id="editBarangay" disabled required>
-                <option value="">Select city or municipality first</option>
-              </select>
-            </label>
+                            <label>
+                                Barangay *
+                                <select id="editBarangay" disabled required>
+                                    <option value="">Select city or municipality first</option>
+                                </select>
+                            </label>
 
-            <label class="full-span">
-              House No. / Street / Subdivision
-              <textarea id="editStreet" rows="2" placeholder="Enter house number, street, or subdivision"></textarea>
-            </label>
-          </div>
-        </div>
-
+                            <label class="full-span">
+                                House No. / Street / Subdivision
+                                <textarea id="editStreet" rows="2" placeholder="Enter house number, street, or subdivision"></textarea>
+                            </label>
+                        </div>
+                    </div>
                 </div>
                 <div class="modal-actions">
                     <button type="button" id="cancelEditBtn" class="btn-secondary">Cancel</button>

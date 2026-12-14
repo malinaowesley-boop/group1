@@ -10,8 +10,8 @@ const citySelect = document.getElementById('cityMunicipality');
 const barangaySelect = document.getElementById('barangay');
 const classificationResult = document.getElementById('classificationResult');
 const birthDateInput = document.getElementById('birthDate');
-const workRadios = document.querySelectorAll('input[name="workStatus"]');
-const workReasonRequired = document.getElementById('workReasonRequired');
+const educationLevelSelect = document.getElementById('educationLevel');
+const gradeLevelSelect = document.getElementById('gradeLevelNum');
 const sortByName = (items) => [...items].sort((a, b) => a.name.localeCompare(b.name));
 
 function getLocalDateInputValue(date) {
@@ -21,19 +21,23 @@ function getLocalDateInputValue(date) {
     return `${year}-${month}-${day}`;
 }
 
+function getCurrentSchoolYear() {
+    const now = new Date();
+    return now.getMonth() >= 5 ? now.getFullYear() : now.getFullYear() - 1;
+}
+
 birthDateInput.max = getLocalDateInputValue(new Date());
 
-workRadios.forEach((radio) => {
-    radio.addEventListener('change', () => {
-        const unableToWork = radio.value === 'Unable to work' && radio.checked;
-        reasonField.hidden = !unableToWork;
-        workReason.required = unableToWork;
-        workReasonRequired.hidden = !unableToWork;
-        if (!unableToWork) {
-            workReason.value = '';
+if (educationLevelSelect && gradeLevelSelect) {
+    educationLevelSelect.addEventListener('change', () => {
+        const level = educationLevelSelect.value;
+        const noGradeApplicable = ['No formal education', 'College Graduate', 'Postgraduate'].includes(level);
+        gradeLevelSelect.disabled = noGradeApplicable;
+        if (noGradeApplicable) {
+            gradeLevelSelect.value = '';
         }
     });
-});
+}
 
 function setOptions(select, placeholder, items) {
     select.innerHTML = `<option value="">${placeholder}</option>`;
@@ -170,6 +174,11 @@ memberForm.addEventListener('submit', async function (event) {
     const contactNumber = document.getElementById('contactNumber').value.trim();
 
     const educationLevel = document.getElementById('educationLevel').value;
+    const noGradeApplicable = ['No formal education', 'College Graduate', 'Postgraduate'].includes(educationLevel);
+    const gradeLevelRaw = !noGradeApplicable && gradeLevelSelect ? gradeLevelSelect.value : '';
+    const gradeLevelNum = gradeLevelRaw ? Number(gradeLevelRaw) : null;
+    const schoolYearRecorded = gradeLevelNum ? getCurrentSchoolYear() : null;
+
     const schoolName = document.getElementById('schoolName').value.trim() || null;
     const course = document.getElementById('course').value.trim() || null;
     const educationStatus = document.getElementById('educationStatus').value;
@@ -187,12 +196,6 @@ memberForm.addEventListener('submit', async function (event) {
     }
 
     const workStatus = selectedWorkStatus.value;
-    const workReasonText = workStatus === 'Unable to work' ? workReason.value.trim() : null;
-
-    if (workStatus === 'Unable to work' && !workReasonText) {
-        classificationResult.innerHTML = '<p class="error">Please explain why the member is unable to work.</p>';
-        return;
-    }
 
     const birthDateParts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(birthDate);
     if (!birthDateParts) {
@@ -258,6 +261,8 @@ memberForm.addEventListener('submit', async function (event) {
             address: address,
             contact_number: contactNumber,
             education_level: educationLevel,
+            grade_level_num: gradeLevelNum,
+            school_year_recorded: schoolYearRecorded,
             school_name: schoolName,
             course: course,
             education_status: educationStatus,
