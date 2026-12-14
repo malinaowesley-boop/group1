@@ -21,6 +21,25 @@ const editStreetInput = document.getElementById('editStreet');
 const PSGC_BASE = 'https://psgc.gitlab.io/api';
 const NCR_CODE = '130000000';
 
+const GRADE_LABELS = {
+    1: 'Grade 1',
+    2: 'Grade 2',
+    3: 'Grade 3',
+    4: 'Grade 4',
+    5: 'Grade 5',
+    6: 'Grade 6',
+    7: 'Grade 7',
+    8: 'Grade 8',
+    9: 'Grade 9',
+    10: 'Grade 10',
+    11: 'Grade 11',
+    12: 'Grade 12',
+    13: '1st Year College',
+    14: '2nd Year College',
+    15: '3rd Year College',
+    16: '4th Year College'
+};
+
 let allMembers = [];
 let expandedMemberId = null;
 let displayedMatches = [];
@@ -69,6 +88,52 @@ function calculateAgeInfo(birthDateStr) {
     else if (age >= 60) ageGroup = 'Senior';
 
     return { age, ageGroup };
+}
+
+function getCurrentSchoolYear() {
+    const now = new Date();
+    return now.getMonth() >= 5 ? now.getFullYear() : now.getFullYear() - 1;
+}
+
+function getDynamicEducation(member) {
+    const baseNum = Number(member.grade_level_num);
+    if (!baseNum) {
+        return {
+            currentGradeNum: null,
+            gradeLabel: null,
+            educationLevel: member.education_level || null,
+            educationStatus: member.education_status || null
+        };
+    }
+
+    const recordedSY = Number(member.school_year_recorded) || getCurrentSchoolYear();
+    const yearsElapsed = member.education_status === 'Currently studying'
+        ? Math.max(0, getCurrentSchoolYear() - recordedSY)
+        : 0;
+
+    const currentNum = baseNum + yearsElapsed;
+
+    if (currentNum > 16) {
+        return {
+            currentGradeNum: 17,
+            gradeLabel: 'College Graduate',
+            educationLevel: 'College Graduate',
+            educationStatus: member.education_status === 'Currently studying' ? 'Completed' : (member.education_status || 'Completed')
+        };
+    }
+
+    let educationLevel = member.education_level;
+    if (currentNum <= 6) educationLevel = 'Elementary';
+    else if (currentNum <= 10) educationLevel = 'Junior High School';
+    else if (currentNum <= 12) educationLevel = 'Senior High School';
+    else educationLevel = 'Some College';
+
+    return {
+        currentGradeNum: currentNum,
+        gradeLabel: GRADE_LABELS[currentNum] || null,
+        educationLevel,
+        educationStatus: member.education_status || null
+    };
 }
 
 function setActionStatus(message, isError = false) {
@@ -274,10 +339,11 @@ function buildDetailsElement(member) {
         { label: 'Gender', value: member.gender },
         { label: 'Disability Category', value: member.disability_category },
         { label: 'Contact Number', value: member.contact_number },
-        { label: 'Education Level', value: member.education_level },
+        { label: 'Education Level', value: member.effective_education_level },
+        { label: 'Grade / Year Level', value: member.effective_grade_label },
         { label: 'School Name', value: member.school_name },
         { label: 'Course / Field of Study', value: member.course },
-        { label: 'Education Status', value: member.education_status },
+        { label: 'Education Status', value: member.effective_education_status },
         { label: 'Year Graduated / Last Attended', value: member.education_year },
         { label: 'Work Ability', value: member.work_status },
         { label: 'Address', value: member.address, full: true },
@@ -317,9 +383,17 @@ async function openEditModal(member) {
     document.getElementById('editGender').value = member.gender || 'Male';
     document.getElementById('editDisabilityType').value = member.disability_type || 'Physical Disability';
     document.getElementById('editContactNumber').value = member.contact_number || '';
-    document.getElementById('editEducationLevel').value = member.education_level || '';
-    document.getElementById('editEducationStatus').value = member.education_status || '';
+    document.getElementById('editEducationLevel').value = member.effective_education_level || '';
+    document.getElementById('editEducationStatus').value = member.effective_education_status || '';
     document.getElementById('editWorkStatus').value = member.work_status || '';
+
+    const editGradeEl = document.getElementById('editGradeLevelNum');
+    if (editGradeEl) {
+        const currentGrade = member.effective_grade_num && member.effective_grade_num <= 16
+            ? String(member.effective_grade_num)
+            : '';
+        editGradeEl.value = currentGrade;
+    }
 
     editModal.hidden = false;
     document.getElementById('editLastName').focus();
@@ -361,6 +435,14 @@ editForm.addEventListener('submit', async (event) => {
     const { age, ageGroup } = calculateAgeInfo(birthDateVal);
     const composedAddress = buildComposedAddress();
 
+    const educationLevelVal = document.getElementById('editEducationLevel').value || null;
+    const educationStatusVal = document.getElementById('editEducationStatus').value || null;
+    const workStatusVal = document.getElementById('editWorkStatus').value || null;
+
+    const editGradeEl = document.getElementById('editGradeLevelNum');
+    const gradeLevelNumVal = editGradeEl && editGradeEl.value ? Number(editGradeEl.value) : null;
+    const schoolYearRecordedVal = gradeLevelNumVal ? getCurrentSchoolYear() : null;
+
     const updatedMember = {
         last_name: document.getElementById('editLastName').value.trim(),
         first_name: document.getElementById('editFirstName').value.trim(),
@@ -373,7 +455,12 @@ editForm.addEventListener('submit', async (event) => {
         gender: document.getElementById('editGender').value,
         disability_type: document.getElementById('editDisabilityType').value,
         contact_number: document.getElementById('editContactNumber').value.trim() || null,
-        address: composedAddress || null
+        address: composedAddress || null,
+        education_level: educationLevelVal,
+        education_status: educationStatusVal,
+        work_status: workStatusVal,
+        grade_level_num: gradeLevelNumVal,
+        school_year_recorded: schoolYearRecordedVal
     };
 
     const { error: memberError } = await db
@@ -388,9 +475,11 @@ editForm.addEventListener('submit', async (event) => {
 
     const educationPayload = {
         member_id: memberId,
-        education_level: document.getElementById('editEducationLevel').value || null,
-        education_status: document.getElementById('editEducationStatus').value || null,
-        work_status: document.getElementById('editWorkStatus').value || null
+        education_level: educationLevelVal,
+        education_status: educationStatusVal,
+        work_status: workStatusVal,
+        grade_level_num: gradeLevelNumVal,
+        school_year_recorded: schoolYearRecordedVal
     };
 
     const { data: existingEducation } = await db
@@ -474,13 +563,24 @@ async function fetchMembers() {
             education_year: member.education_year || education.education_year || null,
             skills: member.skills || education.skills || null,
             work_status: member.work_status || education.work_status || null,
-            work_reason: member.work_reason || education.work_reason || null
+            work_reason: member.work_reason || education.work_reason || null,
+            grade_level_num: member.grade_level_num ?? education.grade_level_num ?? null,
+            school_year_recorded: member.school_year_recorded ?? education.school_year_recorded ?? null
         };
 
         if (merged.age === null || merged.age === undefined) {
             merged.age = calculateAgeInfo(merged.birth_date).age;
         }
-        return { ...merged, fullName: formatFullName(merged) };
+
+        const dynamicEduc = getDynamicEducation(merged);
+        return {
+            ...merged,
+            effective_grade_num: dynamicEduc.currentGradeNum,
+            effective_grade_label: dynamicEduc.gradeLabel,
+            effective_education_level: dynamicEduc.educationLevel,
+            effective_education_status: dynamicEduc.educationStatus,
+            fullName: formatFullName(merged)
+        };
     });
 
     populateDisabilityFilter();
@@ -503,8 +603,9 @@ function getFilteredMembers() {
             member.middle_name, member.suffix, member.birth_date, member.age,
             member.age_group, member.gender, member.disability_type,
             member.disability_category, member.address, member.contact_number,
-            member.education_level, member.school_name, member.course,
-            member.education_status, member.education_year, member.skills,
+            member.effective_education_level, member.effective_grade_label,
+            member.school_name, member.course,
+            member.effective_education_status, member.education_year, member.skills,
             member.work_status, member.work_reason
         ];
         return !query || searchableValues.some((value) =>
@@ -594,7 +695,9 @@ function renderMembers() {
         const educationCell = document.createElement('td');
         const educationBadge = document.createElement('span');
         educationBadge.className = 'member-badge';
-        educationBadge.textContent = displayValue(member.education_level);
+        educationBadge.textContent = member.effective_grade_label
+            ? `${displayValue(member.effective_education_level)} (${member.effective_grade_label})`
+            : displayValue(member.effective_education_level);
         educationCell.appendChild(educationBadge);
 
         const workCell = document.createElement('td');
@@ -658,13 +761,15 @@ function exportCsv() {
         return;
     }
 
-    const headers = ['PWD ID', 'Full Name', 'Age', 'Gender', 'Disability', 'Work Ability', 'Contact Number', 'Address'];
+    const headers = ['PWD ID', 'Full Name', 'Age', 'Gender', 'Disability', 'Education Level', 'Grade / Year', 'Work Ability', 'Contact Number', 'Address'];
     const rows = displayedMatches.map((member) => [
         member.pwd_id_number,
         member.fullName,
         member.age,
         member.gender,
         member.disability_type,
+        member.effective_education_level,
+        member.effective_grade_label,
         member.work_status,
         member.contact_number,
         member.address
