@@ -504,10 +504,12 @@ body.admin-mode > #contact {
     gap: 12px;
 }
 
+
 .admin-search {
     width: 230px;
     height: 38px;
     display: flex;
+    flex-direction: row;
     align-items: center;
     gap: 8px;
     padding: 0 11px;
@@ -518,13 +520,18 @@ body.admin-mode > #contact {
 }
 
 .admin-search input {
+    flex: 1;
+    width: 0;
     min-width: 0;
+    height: 100%;
+    margin: 0;
     padding: 0;
     border: 0;
     outline: 0;
     background: transparent;
     font-size: 12px;
 }
+
 
 .admin-top-link {
     width: 36px;
@@ -827,6 +834,7 @@ body.admin-mode > #contact {
 }
 
 .attainment-track {
+    display: block;
     height: 9px;
     overflow: hidden;
     border-radius: 99px;
@@ -834,11 +842,13 @@ body.admin-mode > #contact {
 }
 
 .attainment-fill {
+    display: block;
     height: 100%;
     min-width: 0;
     border-radius: inherit;
     background: linear-gradient(90deg, #707bf0, #9aa2ff);
 }
+
 
 .attainment-count {
     color: #71768b;
