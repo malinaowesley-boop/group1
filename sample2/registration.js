@@ -3,13 +3,15 @@ let regions = [];
 let provinces = [];
 let citiesMunicipalities = [];
 
+const memberForm = document.getElementById('memberForm');
 const regionSelect = document.getElementById('region');
 const provinceSelect = document.getElementById('province');
 const citySelect = document.getElementById('cityMunicipality');
 const barangaySelect = document.getElementById('barangay');
 const classificationResult = document.getElementById('classificationResult');
 const birthDateInput = document.getElementById('birthDate');
-
+const workRadios = document.querySelectorAll('input[name="workStatus"]');
+const workReasonRequired = document.getElementById('workReasonRequired');
 const sortByName = (items) => [...items].sort((a, b) => a.name.localeCompare(b.name));
 
 function getLocalDateInputValue(date) {
@@ -20,6 +22,18 @@ function getLocalDateInputValue(date) {
 }
 
 birthDateInput.max = getLocalDateInputValue(new Date());
+
+workRadios.forEach((radio) => {
+    radio.addEventListener('change', () => {
+        const unableToWork = radio.value === 'Unable to work' && radio.checked;
+        reasonField.hidden = !unableToWork;
+        workReason.required = unableToWork;
+        workReasonRequired.hidden = !unableToWork;
+        if (!unableToWork) {
+            workReason.value = '';
+        }
+    });
+});
 
 function setOptions(select, placeholder, items) {
     select.innerHTML = `<option value="">${placeholder}</option>`;
@@ -140,7 +154,8 @@ function buildAddress() {
 
 loadLocations();
 
-document.getElementById('nextBtn').addEventListener('click', async function () {
+memberForm.addEventListener('submit', async function (event) {
+    event.preventDefault();
     classificationResult.hidden = false;
 
     const lastName = document.getElementById('lastName').value.trim();
@@ -148,16 +163,34 @@ document.getElementById('nextBtn').addEventListener('click', async function () {
     const middleName = document.getElementById('middleName').value.trim();
     const suffix = document.getElementById('suffix').value.trim();
     const pwdIdNumber = document.getElementById('pwdIdNumber').value.trim();
-    const birthDate = birthDateInput.value;
+    const birthDate = birthDateInput.value.trim();
     const gender = document.getElementById('gender').value;
     const disabilityType = document.getElementById('disabilityType').value;
     const address = buildAddress();
     const contactNumber = document.getElementById('contactNumber').value.trim();
 
+    const educationLevel = document.getElementById('educationLevel').value;
+    const schoolName = document.getElementById('schoolName').value.trim() || null;
+    const course = document.getElementById('course').value.trim() || null;
+    const educationStatus = document.getElementById('educationStatus').value;
+    const educationYearValue = document.getElementById('educationYear').value;
+    const educationYear = educationYearValue ? Number(educationYearValue) : null;
+    const skills = document.getElementById('skills').value.trim() || null;
+    const selectedWorkStatus = document.querySelector('input[name="workStatus"]:checked');
+
     if (!lastName || !firstName || !birthDate || !gender || !disabilityType ||
         !regionSelect.value || (!provinceSelect.disabled && !provinceSelect.value) ||
-        !citySelect.value || !barangaySelect.value || !contactNumber) {
-        classificationResult.innerHTML = '<p class="error">Please complete all required fields before continuing.</p>';
+        !citySelect.value || !barangaySelect.value || !contactNumber ||
+        !educationLevel || !educationStatus || !selectedWorkStatus) {
+        classificationResult.innerHTML = '<p class="error">Please complete all required fields before saving.</p>';
+        return;
+    }
+
+    const workStatus = selectedWorkStatus.value;
+    const workReasonText = workStatus === 'Unable to work' ? workReason.value.trim() : null;
+
+    if (workStatus === 'Unable to work' && !workReasonText) {
+        classificationResult.innerHTML = '<p class="error">Please explain why the member is unable to work.</p>';
         return;
     }
 
@@ -208,7 +241,7 @@ document.getElementById('nextBtn').addEventListener('click', async function () {
         disabilityType.includes('Physical') || disabilityType.includes('Multiple') ? 'Physical/Mobility Disability' :
         disabilityType.includes('Intellectual') || disabilityType.includes('Mental') ? 'Cognitive/Mental Disability' : 'Other Disability';
 
-    const { data: insertedMember, error } = await db
+    const { error } = await db
         .from('pwd_members')
         .insert([{
             last_name: lastName,
@@ -223,22 +256,21 @@ document.getElementById('nextBtn').addEventListener('click', async function () {
             disability_type: disabilityType,
             disability_category: disabilityCategory,
             address: address,
-            contact_number: contactNumber
-        }])
-        .select('id')
-        .single();
+            contact_number: contactNumber,
+            education_level: educationLevel,
+            school_name: schoolName,
+            course: course,
+            education_status: educationStatus,
+            education_year: educationYear,
+            skills: skills,
+            work_status: workStatus,
+        }]);
 
     if (error) {
         classificationResult.innerHTML = `<p class="error">Database Error: ${escapeHtml(error.message)}</p>`;
         return;
     }
 
-    if (!insertedMember || insertedMember.id === null || insertedMember.id === undefined) {
-        classificationResult.innerHTML =
-            '<p class="error">The member was registered, but their record ID could not be retrieved. Please contact support before continuing.</p>';
-        return;
-    }
-
-    sessionStorage.setItem('pendingEducationMemberId', String(insertedMember.id));
-    window.location.href = '../sample3/education.html';
+    sessionStorage.removeItem('pendingEducationMemberId');
+    window.location.href = '../member/members.html';
 });

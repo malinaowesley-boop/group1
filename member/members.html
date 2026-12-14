@@ -22,7 +22,6 @@
                 <a class="admin-nav-link" href="../sample2/sample2.html"><span>▦</span> Overview</a>
                 <a class="admin-nav-link selected" href="members.html" aria-current="page"><span>♙</span> Members</a>
                 <a class="admin-nav-link" href="../sample2/registration.html"><span>＋</span> Registration</a>
-                <a class="admin-nav-link" href="../sample3/education.html"><span>▤</span> Education</a>
                 <a class="admin-nav-link" href="../sample2/sample2.html#assistancePrograms"><span>♡</span> Assistances</a>
             </nav>
             <div class="admin-sidebar-bottom">
@@ -224,10 +223,44 @@
                             <option value="Unable to work">Unable to work</option>
                         </select>
                     </label>
-                    <label class="full-span">
-                        Address
-                        <textarea id="editAddress" rows="2"></textarea>
-                    </label>
+                            <div class="full-span">
+          <span class="field-section-label">Address</span>
+          <div class="address-grid">
+            <label>
+              Region *
+              <select id="editRegion" required>
+                <option value="">Select region</option>
+              </select>
+            </label>
+
+            <label>
+              Province
+              <select id="editProvince" disabled>
+                <option value="">Select region first</option>
+              </select>
+            </label>
+
+            <label>
+              City / Municipality *
+              <select id="editCity" disabled required>
+                <option value="">Select province or region first</option>
+              </select>
+            </label>
+
+            <label>
+              Barangay *
+              <select id="editBarangay" disabled required>
+                <option value="">Select city or municipality first</option>
+              </select>
+            </label>
+
+            <label class="full-span">
+              House No. / Street / Subdivision
+              <textarea id="editStreet" rows="2" placeholder="Enter house number, street, or subdivision"></textarea>
+            </label>
+          </div>
+        </div>
+
                 </div>
                 <div class="modal-actions">
                     <button type="button" id="cancelEditBtn" class="btn-secondary">Cancel</button>

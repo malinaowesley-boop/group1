@@ -231,6 +231,40 @@ label {
     grid-column: 1 / -1;
 }
 
+.full-width fieldset,
+fieldset {
+    border: none;
+    padding: 0;
+    margin: 0;
+}
+
+.full-width legend,
+fieldset legend {
+    font-size: 13px;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 10px;
+    padding: 0;
+}
+
+/* Keep each radio button and its text on the same line */
+.full-width input[type="radio"] {
+    display: inline-block;
+    width: auto;
+    margin: 0 6px 0 0;
+    vertical-align: middle;
+}
+
+.full-width input[type="radio"] + label,
+.full-width label:has(input[type="radio"]) {
+    display: inline-flex;
+    align-items: center;
+    width: auto;
+    margin: 0 24px 0 0;
+    vertical-align: middle;
+    cursor: pointer;
+}
+
 input,
 select,
 textarea {
@@ -1493,4 +1527,15 @@ body.admin-mode > #contact {
     .admin-page .result-box {
         margin: 0 16px 16px;
     }
+}
+
+input[type="date"] {
+  appearance: auto;
+  -webkit-appearance: auto;
+  cursor: pointer;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 0.75;
 }

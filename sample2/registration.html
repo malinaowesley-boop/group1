@@ -21,7 +21,6 @@
                 <a class="admin-nav-link" href="sample2.html"><span>▦</span> Overview</a>
                 <a class="admin-nav-link" href="../member/members.html"><span>♙</span> Members</a>
                 <a class="admin-nav-link selected" href="registration.html" aria-current="page"><span>＋</span> Registration</a>
-                <a class="admin-nav-link" href="../sample3/education.html"><span>▤</span> Education</a>
                 <a class="admin-nav-link" href="sample2.html#assistancePrograms"><span>♡</span> Assistances</a>
             </nav>
             <div class="admin-sidebar-bottom">
@@ -44,18 +43,18 @@
                     <div>
                         <p class="admin-eyebrow">MEMBER MANAGEMENT</p>
                         <h1>Register a member</h1>
-                        <p>Enter the member’s personal information and contact details.</p>
+                        <p>Enter the member’s personal, contact, and educational background details.</p>
                     </div>
                     <a class="admin-add-button" href="../member/members.html">View members →</a>
                 </section>
 
-                <section class="admin-panel registration-panel">
-                    <div class="registration-panel-heading">
-                        <h2>Personal information</h2>
-                        <p>Fields marked with <em>*</em> are required.</p>
-                    </div>
-                    <div class="register-box">
-                        <form id="memberForm">
+                <form id="memberForm">
+                    <section class="admin-panel registration-panel">
+                        <div class="registration-panel-heading">
+                            <h2>Personal information</h2>
+                            <p>Fields marked with <em>*</em> are required.</p>
+                        </div>
+                        <div class="register-box">
                             <div class="form-grid">
                                 <label>
                                     <span>Last Name <em>*</em></span>
@@ -82,10 +81,13 @@
                                     <input type="text" id="pwdIdNumber" placeholder="Enter PWD ID number" autocomplete="off">
                                 </label>
 
-                        <label>
-                            Birth Date
-                            <input type="text" id="birthDate" placeholder="YYYY-MM-DD" autocomplete="bday" required>
-                        </label>
+                              <!-- Keep the exact same wrapper class used by First Name / Suffix -->
+<div class="form-group">
+  <label for="birthDate">Birth Date *</label>
+  <input type="date" id="birthDate" name="birth_date" required>
+</div>
+
+
 
                                 <label>
                                     <span>Gender <em>*</em></span>
@@ -155,15 +157,78 @@
                                     <input type="tel" id="contactNumber" placeholder="09XXXXXXXXX" required>
                                 </label>
                             </div>
+                        </div>
+                    </section>
+
+                    <section class="admin-panel registration-panel" style="margin-top: 24px;">
+                        <div class="registration-panel-heading">
+                            <h2>Educational background</h2>
+                            <p>Complete the member’s education and work ability information.</p>
+                        </div>
+                        <div class="register-box">
+                            <div class="form-grid">
+                                <label for="educationLevel">
+                                    <span>Highest educational attainment <em>*</em></span>
+                                    <select id="educationLevel" name="educationLevel" required>
+                                        <option value="">Select an education level</option>
+                                        <option>Elementary</option>
+                                        <option>Junior High School</option>
+                                        <option>Senior High School</option>
+                                        <option>Vocational / Technical</option>
+                                        <option>Some College</option>
+                                        <option>College Graduate</option>
+                                        <option>Postgraduate</option>
+                                        <option>No formal education</option>
+                                    </select>
+                                </label>
+
+                                <label for="schoolName">
+                                    <span>School name</span>
+                                    <input type="text" id="schoolName" name="schoolName" placeholder="Enter school name">
+                                </label>
+
+                                <label for="course">
+                                    <span>Course, strand, or field of study</span>
+                                    <input type="text" id="course" name="course" placeholder="Enter course or field of study">
+                                </label>
+
+                                <label for="educationStatus">
+                                    <span>Education status <em>*</em></span>
+                                    <select id="educationStatus" name="educationStatus" required>
+                                        <option value="">Select status</option>
+                                        <option>Currently studying</option>
+                                        <option>Completed</option>
+                                        <option>Did not complete</option>
+                                    </select>
+                                </label>
+
+                                <label for="educationYear">
+                                    <span>Year graduated or last attended</span>
+                                    <input type="number" id="educationYear" name="educationYear" min="1900" max="2100" placeholder="e.g. 2024">
+                                </label>
+
+                                <label class="full-width" for="skills">
+                                    <span>Skills, training, or certificates</span>
+                                    <textarea id="skills" name="skills" rows="3" placeholder="List relevant skills, training, or certificates"></textarea>
+                                </label>
+
+                                <fieldset class="full-width">
+                                    <legend>Work ability <em>*</em></legend>
+                                    <div class="work-options">
+                                        <label><input type="radio" name="workStatus" value="Able to work" required> Able to work</label>
+                                        <label><input type="radio" name="workStatus" value="Unable to work" required> Unable to work</label>
+                                    </div>
+                                </fieldset>
+                            </div>
 
                             <div class="registration-actions">
-                                <button type="button" id="nextBtn">Continue to education details <span aria-hidden="true">→</span></button>
+                                <button type="submit" id="submitButton">Save member registration <span aria-hidden="true">→</span></button>
                             </div>
-                        </form>
 
-                        <div id="classificationResult" class="result-box" aria-live="polite" hidden></div>
-                    </div>
-                </section>
+                            <div id="classificationResult" class="result-box" aria-live="polite" hidden></div>
+                        </div>
+                    </section>
+                </form>
             </div>
         </main>
     </section>

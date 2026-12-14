@@ -12,9 +12,19 @@ const editForm = document.getElementById('editMemberForm');
 const closeEditModalBtn = document.getElementById('closeEditModal');
 const cancelEditBtn = document.getElementById('cancelEditBtn');
 
+const editRegionSelect = document.getElementById('editRegion');
+const editProvinceSelect = document.getElementById('editProvince');
+const editCitySelect = document.getElementById('editCity');
+const editBarangaySelect = document.getElementById('editBarangay');
+const editStreetInput = document.getElementById('editStreet');
+
+const PSGC_BASE = 'https://psgc.gitlab.io/api';
+const NCR_CODE = '130000000';
+
 let allMembers = [];
 let expandedMemberId = null;
 let displayedMatches = [];
+let regionsLoaded = false;
 
 function escapeHtml(value) {
     return String(value ?? '')
@@ -74,10 +84,194 @@ function updateFooterDate() {
     });
 }
 
+function resetSelect(selectElement, placeholder, disabled = true) {
+    if (!selectElement) return;
+    selectElement.innerHTML = `<option value="">${placeholder}</option>`;
+    selectElement.disabled = disabled;
+}
+
+function populateSelectOptions(selectElement, items, placeholder) {
+    if (!selectElement) return;
+    selectElement.innerHTML = `<option value="">${placeholder}</option>`;
+    items
+        .sort((a, b) => a.name.localeCompare(b.name))
+        .forEach((item) => {
+            const option = document.createElement('option');
+            option.value = item.code;
+            option.textContent = item.name;
+            selectElement.appendChild(option);
+        });
+    selectElement.disabled = false;
+}
+
+async function fetchJson(url) {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`Request failed (${response.status})`);
+    return response.json();
+}
+
+async function loadEditRegions() {
+    if (!editRegionSelect || regionsLoaded) return;
+    try {
+        resetSelect(editRegionSelect, 'Loading regions...', true);
+        const regions = await fetchJson(`${PSGC_BASE}/regions/`);
+        populateSelectOptions(editRegionSelect, regions, 'Select region');
+        regionsLoaded = true;
+    } catch (error) {
+        resetSelect(editRegionSelect, 'Unable to load regions', true);
+    }
+}
+
+async function handleRegionChange() {
+    const regionCode = editRegionSelect.value;
+    resetSelect(editProvinceSelect, 'Select region first', true);
+    resetSelect(editCitySelect, 'Select province or region first', true);
+    resetSelect(editBarangaySelect, 'Select city or municipality first', true);
+
+    if (!regionCode) return;
+
+    if (regionCode === NCR_CODE) {
+        resetSelect(editProvinceSelect, 'Not applicable (NCR)', true);
+        try {
+            resetSelect(editCitySelect, 'Loading cities...', true);
+            const cities = await fetchJson(`${PSGC_BASE}/regions/${regionCode}/cities-municipalities/`);
+            populateSelectOptions(editCitySelect, cities, 'Select city / municipality');
+        } catch (error) {
+            resetSelect(editCitySelect, 'Unable to load cities', true);
+        }
+        return;
+    }
+
+    try {
+        resetSelect(editProvinceSelect, 'Loading provinces...', true);
+        const provinces = await fetchJson(`${PSGC_BASE}/regions/${regionCode}/provinces/`);
+        if (provinces.length === 0) {
+            resetSelect(editProvinceSelect, 'No provinces available', true);
+            const cities = await fetchJson(`${PSGC_BASE}/regions/${regionCode}/cities-municipalities/`);
+            populateSelectOptions(editCitySelect, cities, 'Select city / municipality');
+        } else {
+            populateSelectOptions(editProvinceSelect, provinces, 'Select province');
+        }
+    } catch (error) {
+        resetSelect(editProvinceSelect, 'Unable to load provinces', true);
+    }
+}
+
+async function handleProvinceChange() {
+    const provinceCode = editProvinceSelect.value;
+    resetSelect(editCitySelect, 'Select province or region first', true);
+    resetSelect(editBarangaySelect, 'Select city or municipality first', true);
+
+    if (!provinceCode) return;
+
+    try {
+        resetSelect(editCitySelect, 'Loading cities / municipalities...', true);
+        const cities = await fetchJson(`${PSGC_BASE}/provinces/${provinceCode}/cities-municipalities/`);
+        populateSelectOptions(editCitySelect, cities, 'Select city / municipality');
+    } catch (error) {
+        resetSelect(editCitySelect, 'Unable to load cities', true);
+    }
+}
+
+async function handleCityChange() {
+    const cityCode = editCitySelect.value;
+    resetSelect(editBarangaySelect, 'Select city or municipality first', true);
+
+    if (!cityCode) return;
+
+    try {
+        resetSelect(editBarangaySelect, 'Loading barangays...', true);
+        const barangays = await fetchJson(`${PSGC_BASE}/cities-municipalities/${cityCode}/barangays/`);
+        populateSelectOptions(editBarangaySelect, barangays, 'Select barangay');
+    } catch (error) {
+        resetSelect(editBarangaySelect, 'Unable to load barangays', true);
+    }
+}
+
+function selectOptionByText(selectElement, text) {
+    if (!selectElement || !text) return false;
+    const target = text.trim().toLowerCase();
+    const match = Array.from(selectElement.options).find(
+        (opt) => opt.value && opt.textContent.trim().toLowerCase() === target
+    );
+    if (match) {
+        selectElement.value = match.value;
+        return true;
+    }
+    return false;
+}
+
+async function prefillEditAddress(addressStr) {
+    await loadEditRegions();
+    resetSelect(editProvinceSelect, 'Select region first', true);
+    resetSelect(editCitySelect, 'Select province or region first', true);
+    resetSelect(editBarangaySelect, 'Select city or municipality first', true);
+    if (editRegionSelect) editRegionSelect.value = '';
+    if (editStreetInput) editStreetInput.value = '';
+
+    if (!addressStr) return;
+
+    const parts = addressStr.split(',').map((p) => p.trim()).filter(Boolean);
+
+    if (parts.length >= 4 && editRegionSelect) {
+        const regionName = parts[parts.length - 1];
+        const secondLast = parts[parts.length - 2];
+        const thirdLast = parts[parts.length - 3];
+        const fourthLast = parts[parts.length - 4];
+
+        if (selectOptionByText(editRegionSelect, regionName)) {
+            await handleRegionChange();
+
+            if (editRegionSelect.value === NCR_CODE) {
+                if (selectOptionByText(editCitySelect, secondLast)) {
+                    await handleCityChange();
+                    selectOptionByText(editBarangaySelect, thirdLast);
+                    const streetParts = parts.slice(0, parts.length - 3);
+                    if (editStreetInput) editStreetInput.value = streetParts.join(', ');
+                    return;
+                }
+            } else if (parts.length >= 4 && selectOptionByText(editProvinceSelect, secondLast)) {
+                await handleProvinceChange();
+                if (selectOptionByText(editCitySelect, thirdLast)) {
+                    await handleCityChange();
+                    if (selectOptionByText(editBarangaySelect, fourthLast)) {
+                        const streetParts = parts.slice(0, parts.length - 4);
+                        if (editStreetInput) editStreetInput.value = streetParts.join(', ');
+                        return;
+                    }
+                }
+            }
+        }
+    }
+
+    if (editStreetInput) {
+        editStreetInput.value = addressStr;
+    }
+}
+
+function buildComposedAddress() {
+    const street = editStreetInput ? editStreetInput.value.trim() : '';
+    const barangay = editBarangaySelect && editBarangaySelect.value
+        ? editBarangaySelect.selectedOptions[0].textContent.trim()
+        : '';
+    const city = editCitySelect && editCitySelect.value
+        ? editCitySelect.selectedOptions[0].textContent.trim()
+        : '';
+    const province = editProvinceSelect && editProvinceSelect.value
+        ? editProvinceSelect.selectedOptions[0].textContent.trim()
+        : '';
+    const region = editRegionSelect && editRegionSelect.value
+        ? editRegionSelect.selectedOptions[0].textContent.trim()
+        : '';
+
+    return [street, barangay, city, province, region].filter(Boolean).join(', ');
+}
+
 function buildDetailsElement(member) {
     const fields = [
         { label: 'Birth Date', value: member.birth_date },
         { label: 'Age Group', value: member.age_group },
+        { label: 'Gender', value: member.gender },
         { label: 'Disability Category', value: member.disability_category },
         { label: 'Contact Number', value: member.contact_number },
         { label: 'Education Level', value: member.education_level },
@@ -87,8 +281,7 @@ function buildDetailsElement(member) {
         { label: 'Year Graduated / Last Attended', value: member.education_year },
         { label: 'Work Ability', value: member.work_status },
         { label: 'Address', value: member.address, full: true },
-        { label: 'Skills / Training / Certificates', value: member.skills, full: true },
-        { label: 'Reason Unable to Work', value: member.work_reason, full: true }
+        { label: 'Skills / Training / Certificates', value: member.skills, full: true }
     ];
 
     const grid = document.createElement('div');
@@ -113,7 +306,7 @@ function buildDetailsElement(member) {
     return grid;
 }
 
-function openEditModal(member) {
+async function openEditModal(member) {
     document.getElementById('editMemberId').value = member.id;
     document.getElementById('editLastName').value = member.last_name || '';
     document.getElementById('editFirstName').value = member.first_name || '';
@@ -127,9 +320,11 @@ function openEditModal(member) {
     document.getElementById('editEducationLevel').value = member.education_level || '';
     document.getElementById('editEducationStatus').value = member.education_status || '';
     document.getElementById('editWorkStatus').value = member.work_status || '';
-    document.getElementById('editAddress').value = member.address || '';
+
     editModal.hidden = false;
     document.getElementById('editLastName').focus();
+
+    await prefillEditAddress(member.address || '');
 }
 
 function closeEditModal() {
@@ -164,6 +359,7 @@ editForm.addEventListener('submit', async (event) => {
     const memberId = Number(document.getElementById('editMemberId').value);
     const birthDateVal = document.getElementById('editBirthDate').value;
     const { age, ageGroup } = calculateAgeInfo(birthDateVal);
+    const composedAddress = buildComposedAddress();
 
     const updatedMember = {
         last_name: document.getElementById('editLastName').value.trim(),
@@ -177,7 +373,7 @@ editForm.addEventListener('submit', async (event) => {
         gender: document.getElementById('editGender').value,
         disability_type: document.getElementById('editDisabilityType').value,
         contact_number: document.getElementById('editContactNumber').value.trim() || null,
-        address: document.getElementById('editAddress').value.trim() || null
+        address: composedAddress || null
     };
 
     const { error: memberError } = await db
@@ -488,6 +684,10 @@ function exportCsv() {
     URL.revokeObjectURL(url);
     setActionStatus(`Exported ${displayedMatches.length} member record${displayedMatches.length === 1 ? '' : 's'}.`);
 }
+
+if (editRegionSelect) editRegionSelect.addEventListener('change', handleRegionChange);
+if (editProvinceSelect) editProvinceSelect.addEventListener('change', handleProvinceChange);
+if (editCitySelect) editCitySelect.addEventListener('change', handleCityChange);
 
 closeEditModalBtn.addEventListener('click', closeEditModal);
 cancelEditBtn.addEventListener('click', closeEditModal);

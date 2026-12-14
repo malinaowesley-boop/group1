@@ -530,3 +530,13 @@
         grid-column: span 1;
     }
 }
+.address-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.address-grid .full-span {
+  grid-column: 1 / -1;
+}

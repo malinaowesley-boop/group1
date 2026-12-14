@@ -198,6 +198,50 @@ input {
     box-shadow: 0 0 0 3px rgba(98, 111, 234, .12);
 }
 
+.password-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+
+.password-wrapper input {
+    padding-right: 42px;
+}
+
+.password-wrapper input::-ms-reveal,
+.password-wrapper input::-ms-clear {
+    display: none;
+}
+
+.toggle-password {
+    position: absolute;
+    right: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px;
+    border: 0;
+    border-radius: 5px;
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+    transition: color .15s ease;
+}
+
+.toggle-password:hover {
+    color: var(--blue);
+}
+
+.toggle-password:focus-visible {
+    outline: 2px solid rgba(98, 111, 234, .3);
+    outline-offset: 2px;
+}
+
+.toggle-password .hidden {
+    display: none;
+}
+
 .remember-forgot {
     display: flex;
     align-items: center;
