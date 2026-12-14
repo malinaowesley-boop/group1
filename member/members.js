@@ -1,3 +1,12 @@
+(async function protectMembersPage() {
+  const { data: { session }, error } = await db.auth.getSession();
+
+  if (error || !session) {
+    localStorage.removeItem('loggedInUser');
+    window.location.replace("../sample1/index.html");
+  }
+})();
+
 const searchInput = document.getElementById('memberSearch');
 const memberTableBody = document.getElementById('memberTableBody');
 const memberCount = document.getElementById('memberCount');
