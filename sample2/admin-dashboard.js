@@ -3,19 +3,32 @@ const storedAdmin = localStorage.getItem('loggedInUser');
 let adminUser = null;
 let dashboardMembers = [];
 
-if (storedAdmin) {
-    try {
-        adminUser = JSON.parse(storedAdmin);
-    } catch (error) {
-        console.error('Unable to read the saved admin profile.', error);
-    }
-}
+(async function verifyAdminAccess() {
+  if (!storedAdmin || !adminDashboard) return;
 
-if (adminUser && typeof adminUser === 'object') {
+  const { data: { session }, error } = await db.auth.getSession();
+
+  if (error || !session) {
+    localStorage.removeItem('loggedInUser');
+    adminDashboard.hidden = true;
+    document.body.classList.remove('admin-mode');
+    return;
+  }
+
+  try {
+    adminUser = JSON.parse(storedAdmin);
+  } catch (err) {
+    console.error('Unable to read the saved admin profile.', err);
+    return;
+  }
+
+  if (adminUser && typeof adminUser === 'object') {
     document.body.classList.add('admin-mode');
     adminDashboard.hidden = false;
     initializeAdminDashboard();
-}
+  }
+})();
+
 
 function escapeHtml(value) {
     return String(value ?? '')
