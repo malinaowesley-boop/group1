@@ -28,9 +28,9 @@ document.getElementById('loginForm').addEventListener('submit', async function (
 
     if (error || !data) {
         alert('Invalid email or password!');
-    } else {
+        } else {
         alert('Welcome back, ' + data.full_name + '!');
         localStorage.setItem('loggedInUser', JSON.stringify(data));
-        window.location.href = '../sample2/sample2.html';
+        window.location.href = '/dashboard';
     }
 });

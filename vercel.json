@@ -1,0 +1,10 @@
+{
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/", "destination": "/sample1/index.html" },
+    { "source": "/login", "destination": "/sample1/index.html" },
+    { "source": "/dashboard", "destination": "/sample2/sample2.html" },
+    { "source": "/registration", "destination": "/sample2/registration.html" },
+    { "source": "/members", "destination": "/member/members.html" }
+  ]
+}

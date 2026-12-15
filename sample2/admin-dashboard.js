@@ -274,11 +274,11 @@ status.classList.add('error');
 }
 }
 function initializeAdminDashboard() {
-setAdminProfile();
-document.getElementById('adminSearch').addEventListener('input', renderMemberRows);
-document.getElementById('adminLogout').addEventListener('click', () => {
-localStorage.removeItem('loggedInUser');
-window.location.href = 'sample2.html';
-});
-loadAdminMembers();
+    setAdminProfile();
+    document.getElementById('adminSearch').addEventListener('input', renderMemberRows);
+    document.getElementById('adminLogout').addEventListener('click', () => {
+        localStorage.removeItem('loggedInUser');
+        window.location.href = '/dashboard';
+    });
+    loadAdminMembers();
 }

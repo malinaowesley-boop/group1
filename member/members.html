@@ -5,24 +5,24 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Members | PWD Support</title>
-    <link rel="stylesheet" href="../sample2/style.css">
-    <link rel="stylesheet" href="members.css">
-    <script src="../supabase.min.js"></script>
+    <link rel="stylesheet" href="/sample2/style.css">
+    <link rel="stylesheet" href="/member/members.css">
+    <script src="/supabase.min.js"></script>
 </head>
 
 <body>
-    <section class="admin-dashboard admin-page" data-home-url="../sample2/sample2.html" aria-label="Member management">
+    <section class="admin-dashboard admin-page" data-home-url="/dashboard" aria-label="Member management">
         <aside class="admin-sidebar">
-            <a class="admin-brand" href="../sample2/sample2.html">
+            <a class="admin-brand" href="/dashboard">
                 <span class="admin-brand-mark">P</span>
                 <span>PWD <strong>Support</strong></span>
             </a>
             <p class="admin-nav-label">WORKSPACE</p>
             <nav class="admin-nav" aria-label="Admin navigation">
-                <a class="admin-nav-link" href="../sample2/sample2.html"><span>▦</span> Overview</a>
-                <a class="admin-nav-link selected" href="members.html" aria-current="page"><span>♙</span> Members</a>
-                <a class="admin-nav-link" href="../sample2/registration.html"><span>＋</span> Registration</a>
-                <a class="admin-nav-link" href="../sample2/sample2.html#assistancePrograms"><span>♡</span> Assistances</a>
+                <a class="admin-nav-link" href="/dashboard"><span>▦</span> Overview</a>
+                <a class="admin-nav-link selected" href="/members" aria-current="page"><span>♙</span> Members</a>
+                <a class="admin-nav-link" href="/registration"><span>＋</span> Registration</a>
+                <a class="admin-nav-link" href="/dashboard#assistancePrograms"><span>♡</span> Assistances</a>
             </nav>
             <div class="admin-sidebar-bottom">
                 <span class="admin-avatar" id="adminInitials">AD</span>
@@ -40,7 +40,7 @@
                         <span class="visually-hidden">Search member records</span>
                         <input type="search" id="memberSearch" placeholder="Search members..." autocomplete="off">
                     </label>
-                    <a class="admin-top-link" href="../sample2/registration.html" aria-label="Register member">＋</a>
+                    <a class="admin-top-link" href="/registration" aria-label="Register member">＋</a>
                 </div>
             </div>
 
@@ -51,7 +51,7 @@
                         <h1>PWD Members</h1>
                         <p>Search and review registered member records.</p>
                     </div>
-                    <a class="admin-add-button" href="../sample2/registration.html">＋ Register member</a>
+                    <a class="admin-add-button" href="/registration">＋ Register member</a>
                 </section>
 
                 <section class="member-stat-grid" aria-label="Member overview">
@@ -291,11 +291,9 @@
         </div>
     </div>
 
-    
-
-    <script src="../supabase-config.js"></script>
-    <script src="members.js"></script>
-    <script src="../sample2/admin-shell.js"></script>
+    <script src="/supabase-config.js"></script>
+    <script src="/member/members.js"></script>
+    <script src="/sample2/admin-shell.js"></script>
 </body>
 
 </html>

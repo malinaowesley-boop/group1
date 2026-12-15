@@ -1,11 +1,11 @@
-dmin<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Persons With Disabilities Association</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="/sample2/style.css">
 </head>
 
 <body>
@@ -14,13 +14,13 @@ dmin<!DOCTYPE html>
 
          <nav>
             <ul>
-                <li><a href="sample2.html#home">Home</a></li>
-                <li><a href="sample2.html#about">About</a></li>
-                <li><a href="sample2.html#services">Services</a></li>
-                <li><a href="registration.html">Registration</a></li>
-                <li><a href="../member/members.html">Members</a></li>
-                <li><a href="sample2.html#contact">Contact</a></li>
-               <li><a href="../sample1/index.html">Admin Login</a></li>
+                <li><a href="/dashboard#home">Home</a></li>
+                <li><a href="/dashboard#about">About</a></li>
+                <li><a href="/dashboard#services">Services</a></li>
+                <li><a href="/registration">Registration</a></li>
+                <li><a href="/members">Members</a></li>
+                <li><a href="/dashboard#contact">Contact</a></li>
+               <li><a href="/login">Admin Login</a></li>
             </ul>
         </nav>
 
@@ -28,15 +28,15 @@ dmin<!DOCTYPE html>
 
     <section id="adminDashboard" class="admin-dashboard" hidden aria-label="Administrator dashboard">
         <aside class="admin-sidebar">
-            <a class="admin-brand" href="sample2.html">
+            <a class="admin-brand" href="/dashboard">
                 <span class="admin-brand-mark">P</span>
                 <span>PWD <strong>Support</strong></span>
             </a>
             <p class="admin-nav-label">WORKSPACE</p>
             <nav class="admin-nav" aria-label="Admin navigation">
-                <a class="admin-nav-link selected" href="sample2.html" aria-current="page"><span>▦</span> Overview</a>
-                <a class="admin-nav-link" href="../member/members.html"><span>♙</span> Members</a>
-                <a class="admin-nav-link" href="registration.html"><span>＋</span> Registration</a>
+                <a class="admin-nav-link selected" href="/dashboard" aria-current="page"><span>▦</span> Overview</a>
+                <a class="admin-nav-link" href="/members"><span>♙</span> Members</a>
+                <a class="admin-nav-link" href="/registration"><span>＋</span> Registration</a>
                 <a class="admin-nav-link" href="#assistancePrograms"><span>♡</span> Assistances</a>
             </nav>
             <div class="admin-sidebar-bottom">
@@ -55,7 +55,7 @@ dmin<!DOCTYPE html>
                         <span class="visually-hidden">Search member records</span>
                         <input id="adminSearch" type="search" placeholder="Search members..." autocomplete="off">
                     </label>
-                    <a class="admin-top-link" href="../member/members.html" aria-label="Open members">♧</a>
+                    <a class="admin-top-link" href="/members" aria-label="Open members">♧</a>
                 </div>
             </div>
 
@@ -68,7 +68,7 @@ dmin<!DOCTYPE html>
                     </div>
                     <div class="admin-welcome-actions">
                         <span id="adminDate" class="admin-date"></span>
-                        <a class="admin-add-button" href="registration.html">＋ Register member</a>
+                        <a class="admin-add-button" href="/registration">＋ Register member</a>
                     </div>
                 </section>
 
@@ -145,7 +145,7 @@ dmin<!DOCTYPE html>
                     <article class="admin-panel attainment-panel">
                         <div class="admin-panel-heading">
                             <div><h2>Education attainment</h2><p>Highest level recorded for members</p></div>
-                            <a href="../member/members.html">View members →</a>
+                            <a href="/members">View members →</a>
                         </div>
                         <div id="attainmentChart" class="attainment-chart" aria-label="Education level distribution"></div>
                     </article>
@@ -208,7 +208,7 @@ dmin<!DOCTYPE html>
                 <section class="admin-panel recent-panel">
                     <div class="admin-panel-heading recent-heading">
                         <div><h2>Recent member records</h2><p id="adminRecordCount">Latest members in the system</p></div>
-                        <a href="../member/members.html">Manage members →</a>
+                        <a href="/members">Manage members →</a>
                     </div>
                     <div class="admin-table-scroll">
                         <table class="admin-table">
@@ -279,9 +279,9 @@ dmin<!DOCTYPE html>
         <p>Santa Cruz, Davao del Sur</p>
     </section>
 
-    <script src="../supabase.min.js"></script>
-    <script src="../supabase-config.js"></script>
-    <script src="admin-dashboard.js"></script>
+        <script src="/supabase.min.js"></script>
+    <script src="/supabase-config.js"></script>
+    <script src="/sample2/admin-dashboard.js"></script>
 </body>
 
 </html>
