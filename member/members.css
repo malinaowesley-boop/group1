@@ -540,3 +540,69 @@
 .address-grid .full-span {
   grid-column: 1 / -1;
 }
+
+.admin-dashboard {
+  display: flex;
+  width: 100%;
+  overflow-x: hidden;
+}
+
+.admin-main {
+  flex: 1;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.admin-content,
+.members-panel {
+  min-width: 0;
+}
+
+.member-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  width: 100%;
+}
+
+.admin-table-scroll {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  max-height: 45vh;
+  overflow-x: auto;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.admin-table-scroll thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #ffffff;
+}
+
+.admin-table-scroll .admin-table {
+  min-width: 850px;
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.admin-table-scroll::-webkit-scrollbar {
+  height: 10px;
+  width: 10px;
+}
+
+.admin-table-scroll::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 6px;
+}
+
+.admin-table-scroll::-webkit-scrollbar-thumb {
+  background: #94a3b8;
+  border-radius: 6px;
+}
+
+.admin-table-scroll::-webkit-scrollbar-thumb:hover {
+  background: #64748b;
+}
