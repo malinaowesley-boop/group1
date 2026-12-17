@@ -1,25 +1,57 @@
-dmin<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<<<<<<< HEAD
     <title>Admin Dashboard | PWD Support</title>
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
+=======
+    <title>Persons With Disabilities Association</title>
+    <link rel="stylesheet" href="/sample2/style.css">
+</head>
+
+<body>
+    <header id="publicHeader">
+        <h2>PWD Support</h2>
+
+         <nav>
+            <ul>
+                <li><a href="/dashboard#home">Home</a></li>
+                <li><a href="/dashboard#about">About</a></li>
+                <li><a href="/dashboard#services">Services</a></li>
+                <li><a href="/registration">Registration</a></li>
+                <li><a href="/members">Members</a></li>
+                <li><a href="/dashboard#contact">Contact</a></li>
+               <li><a href="/login">Admin Login</a></li>
+            </ul>
+        </nav>
+
+    </header>
+
+>>>>>>> 994ac2558e918cffccf5cd286f7747e3094ecf1a
     <section id="adminDashboard" class="admin-dashboard" hidden aria-label="Administrator dashboard">
         <aside class="admin-sidebar">
-            <a class="admin-brand" href="sample2.html">
+            <a class="admin-brand" href="/dashboard">
                 <span class="admin-brand-mark">P</span>
                 <span>PWD <strong>Support</strong></span>
             </a>
             <p class="admin-nav-label">WORKSPACE</p>
             <nav class="admin-nav" aria-label="Admin navigation">
+<<<<<<< HEAD
                 <a class="admin-nav-link selected" href="sample2.html" aria-current="page"><span>▦</span> Overview</a>
                 <a class="admin-nav-link" href="../member/members.html"><span>♙</span> Members</a>
                 <a class="admin-nav-link" href="registration.html"><span>＋</span> Registration</a>
+=======
+                <a class="admin-nav-link selected" href="/dashboard" aria-current="page"><span>▦</span> Overview</a>
+                <a class="admin-nav-link" href="/members"><span>♙</span> Members</a>
+                <a class="admin-nav-link" href="/registration"><span>＋</span> Registration</a>
+                <a class="admin-nav-link" href="#assistancePrograms"><span>♡</span> Assistances</a>
+>>>>>>> 994ac2558e918cffccf5cd286f7747e3094ecf1a
             </nav>
             <div class="admin-sidebar-bottom">
                 <span class="admin-avatar" id="adminInitials">AD</span>
@@ -37,7 +69,7 @@ dmin<!DOCTYPE html>
                         <span class="visually-hidden">Search member records</span>
                         <input id="adminSearch" type="search" placeholder="Search members..." autocomplete="off">
                     </label>
-                    <a class="admin-top-link" href="../member/members.html" aria-label="Open members">♧</a>
+                    <a class="admin-top-link" href="/members" aria-label="Open members">♧</a>
                 </div>
             </div>
 
@@ -50,7 +82,7 @@ dmin<!DOCTYPE html>
                     </div>
                     <div class="admin-welcome-actions">
                         <span id="adminDate" class="admin-date"></span>
-                        <a class="admin-add-button" href="registration.html">＋ Register member</a>
+                        <a class="admin-add-button" href="/registration">＋ Register member</a>
                     </div>
                 </section>
 
@@ -127,7 +159,7 @@ dmin<!DOCTYPE html>
                     <article class="admin-panel attainment-panel">
                         <div class="admin-panel-heading">
                             <div><h2>Education attainment</h2><p>Highest level recorded for members</p></div>
-                            <a href="../member/members.html">View members →</a>
+                            <a href="/members">View members →</a>
                         </div>
                         <div id="attainmentChart" class="attainment-chart" aria-label="Education level distribution"></div>
                     </article>
@@ -190,7 +222,7 @@ dmin<!DOCTYPE html>
                 <section class="admin-panel recent-panel">
                     <div class="admin-panel-heading recent-heading">
                         <div><h2>Recent member records</h2><p id="adminRecordCount">Latest members in the system</p></div>
-                        <a href="../member/members.html">Manage members →</a>
+                        <a href="/members">Manage members →</a>
                     </div>
                     <div class="admin-table-scroll">
                         <table class="admin-table">
@@ -203,9 +235,73 @@ dmin<!DOCTYPE html>
         </main>
     </section>
 
+<<<<<<< HEAD
     <script src="../supabase.min.js"></script>
     <script src="../supabase-config.js"></script>
     <script src="admin-dashboard.js"></script>
+=======
+    <section id="home" class="home">
+        <div>
+            <p class="tag">Persons With Disabilities</p>
+            <h1>We support and empower every member.</h1>
+            <p>
+                A barangay-based association that provides assistance, livelihood programs,
+                and caring support to persons with disabilities in Santa Cruz, Davao del Sur.
+            </p>
+            <button>Learn more</button>
+        </div>
+    </section>
+
+    <section id="about" class="about">
+        <h2>About Us</h2>
+        <p>
+            Our organization helps persons with disabilities by providing assistive devices,
+            food packs, burial assistance, financial aid, and livelihood support. We aim to
+            provide care, monitor members, and help them maintain a convenient and comfortable lifestyle.
+        </p>
+    </section>
+
+    <section id="services" class="services">
+        <h2>Our Services</h2>
+        <div class="card-wrap">
+            <div class="card">
+                <h3>Assistive Devices</h3>
+                <p>Support for mobility, health, and daily living needs.</p>
+            </div>
+            <div class="card">
+                <h3>Food & Burial Support</h3>
+                <p>Emergency and essential aid for members in times of need.</p>
+            </div>
+            <div class="card">
+                <h3>Financial Assistance</h3>
+                <p>Practical support to help members address urgent needs.</p>
+            </div>
+            <div class="card">
+                <h3>Livelihood Program</h3>
+                <p>Programs that help members become more productive and independent.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="process">
+        <h2>How We Help</h2>
+        <p>
+            Members may visit the office to fill out an application form and undergo an interview.
+            This helps identify their specific disabilities, determine eligibility, and provide the
+            most appropriate assistance services.
+        </p>
+    </section>
+
+    <section id="contact" class="contact">
+        <h2>Contact Us</h2>
+        <p>Barangay-based association for PWD assistance and livelihood support</p>
+        <p>Santa Cruz, Davao del Sur</p>
+    </section>
+
+        <script src="/supabase.min.js"></script>
+    <script src="/supabase-config.js"></script>
+    <script src="/sample2/admin-dashboard.js"></script>
+>>>>>>> 994ac2558e918cffccf5cd286f7747e3094ecf1a
 </body>
 
 </html>
