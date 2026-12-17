@@ -32,6 +32,6 @@ document.getElementById('loginForm').addEventListener('submit', async function (
         } else {
         alert('Welcome back, ' + data.full_name + '!');
         localStorage.setItem('loggedInUser', JSON.stringify(data));
-        window.location.href = '/dashboard';
+        window.location.href = '/sample2/sample2.html';
     }
 });

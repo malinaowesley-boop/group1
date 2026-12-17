@@ -297,5 +297,5 @@ memberForm.addEventListener('submit', async function (event) {
     }
 
       sessionStorage.removeItem('pendingEducationMemberId');
-    window.location.href = '/members';
+    window.location.href = '/member/members.html';
 });

@@ -25,6 +25,6 @@ if (adminShell && adminName && adminInitials) {
 if (adminShell && adminLogout) {
     adminLogout.addEventListener('click', () => {
         localStorage.removeItem('loggedInUser');
-        window.location.replace(adminShell.dataset.homeUrl || '/login');
+        window.location.replace(adminShell.dataset.homeUrl || '/sample1/index.html');
     });
 }

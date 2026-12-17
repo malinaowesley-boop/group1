@@ -16,7 +16,7 @@ if (adminUser && typeof adminUser === 'object') {
     adminDashboard.hidden = false;
     initializeAdminDashboard();
 } else {
-    window.location.replace('/login');
+    window.location.replace('/sample1/index.html');
 }
 
 function escapeHtml(value) {
@@ -280,7 +280,7 @@ setAdminProfile();
 document.getElementById('adminSearch').addEventListener('input', renderMemberRows);
 document.getElementById('adminLogout').addEventListener('click', () => {
 localStorage.removeItem('loggedInUser');
-window.location.replace('/login');
+window.location.replace('/sample1/index.html');
 });
 loadAdminMembers();
 }
