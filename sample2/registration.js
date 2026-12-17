@@ -9,6 +9,9 @@ const provinceSelect = document.getElementById('province');
 const citySelect = document.getElementById('cityMunicipality');
 const barangaySelect = document.getElementById('barangay');
 const classificationResult = document.getElementById('classificationResult');
+const disabilityTypeSelect = document.getElementById('disabilityType');
+const multipleDisabilitiesReasonField = document.getElementById('multipleDisabilitiesReasonField');
+const multipleDisabilitiesReasonInput = document.getElementById('multipleDisabilitiesReason');
 const birthDateInput = document.getElementById('birthDate');
 const educationLevelSelect = document.getElementById('educationLevel');
 const gradeLevelSelect = document.getElementById('gradeLevelNum');
@@ -27,6 +30,18 @@ function getCurrentSchoolYear() {
 }
 
 birthDateInput.max = getLocalDateInputValue(new Date());
+
+function updateMultipleDisabilityReason() {
+    const hasMultipleDisabilities = disabilityTypeSelect.value === 'Multiple Disabilities';
+    multipleDisabilitiesReasonField.hidden = !hasMultipleDisabilities;
+    multipleDisabilitiesReasonInput.required = hasMultipleDisabilities;
+    if (!hasMultipleDisabilities) {
+        multipleDisabilitiesReasonInput.value = '';
+    }
+}
+
+disabilityTypeSelect.addEventListener('change', updateMultipleDisabilityReason);
+updateMultipleDisabilityReason();
 
 if (educationLevelSelect && gradeLevelSelect) {
     educationLevelSelect.addEventListener('change', () => {
@@ -169,7 +184,10 @@ memberForm.addEventListener('submit', async function (event) {
     const pwdIdNumber = document.getElementById('pwdIdNumber').value.trim();
     const birthDate = birthDateInput.value.trim();
     const gender = document.getElementById('gender').value;
-    const disabilityType = document.getElementById('disabilityType').value;
+    const disabilityType = disabilityTypeSelect.value;
+    const multipleDisabilitiesReason = disabilityType === 'Multiple Disabilities'
+        ? multipleDisabilitiesReasonInput.value.trim()
+        : null;
     const address = buildAddress();
     const contactNumber = document.getElementById('contactNumber').value.trim();
 
@@ -188,6 +206,7 @@ memberForm.addEventListener('submit', async function (event) {
     const selectedWorkStatus = document.querySelector('input[name="workStatus"]:checked');
 
     if (!lastName || !firstName || !birthDate || !gender || !disabilityType ||
+        (disabilityType === 'Multiple Disabilities' && !multipleDisabilitiesReason) ||
         !regionSelect.value || (!provinceSelect.disabled && !provinceSelect.value) ||
         !citySelect.value || !barangaySelect.value || !contactNumber ||
         !educationLevel || !educationStatus || !selectedWorkStatus) {
@@ -257,6 +276,7 @@ memberForm.addEventListener('submit', async function (event) {
             age_group: ageGroup,
             gender: gender,
             disability_type: disabilityType,
+            multiple_disabilities_reason: multipleDisabilitiesReason || null,
             disability_category: disabilityCategory,
             address: address,
             contact_number: contactNumber,

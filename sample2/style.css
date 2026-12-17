@@ -1432,6 +1432,10 @@ body.admin-mode > #contact {
     font-size: 11px;
 }
 
+.admin-page .register-box label[hidden] {
+    display: none;
+}
+
 .admin-page .register-box input,
 .admin-page .register-box select,
 .admin-page .register-box textarea {

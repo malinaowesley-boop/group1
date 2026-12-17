@@ -430,6 +430,10 @@
     letter-spacing: .3px;
 }
 
+.modal-grid label[hidden] {
+    display: none;
+}
+
 .modal-grid input,
 .modal-grid select,
 .modal-grid textarea {

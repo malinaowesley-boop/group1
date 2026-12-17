@@ -11,6 +11,9 @@ const editModal = document.getElementById('editMemberModal');
 const editForm = document.getElementById('editMemberForm');
 const closeEditModalBtn = document.getElementById('closeEditModal');
 const cancelEditBtn = document.getElementById('cancelEditBtn');
+const editDisabilityTypeSelect = document.getElementById('editDisabilityType');
+const editMultipleDisabilitiesReasonField = document.getElementById('editMultipleDisabilitiesReasonField');
+const editMultipleDisabilitiesReasonInput = document.getElementById('editMultipleDisabilitiesReason');
 
 const editRegionSelect = document.getElementById('editRegion');
 const editProvinceSelect = document.getElementById('editProvince');
@@ -350,6 +353,14 @@ function buildDetailsElement(member) {
         { label: 'Skills / Training / Certificates', value: member.skills, full: true }
     ];
 
+    if (String(member.disability_type || '').trim().toLowerCase() === 'multiple disabilities') {
+        fields.splice(4, 0, {
+            label: 'Multiple Disabilities Reason',
+            value: member.multiple_disabilities_reason,
+            full: true
+        });
+    }
+
     const grid = document.createElement('div');
     grid.className = 'details-grid';
 
@@ -381,7 +392,9 @@ async function openEditModal(member) {
     document.getElementById('editPwdId').value = member.pwd_id_number || '';
     document.getElementById('editBirthDate').value = member.birth_date || '';
     document.getElementById('editGender').value = member.gender || 'Male';
-    document.getElementById('editDisabilityType').value = member.disability_type || 'Physical Disability';
+    editDisabilityTypeSelect.value = member.disability_type || 'Physical Disability';
+    editMultipleDisabilitiesReasonInput.value = member.multiple_disabilities_reason || '';
+    updateEditMultipleDisabilitiesReason();
     document.getElementById('editContactNumber').value = member.contact_number || '';
     document.getElementById('editEducationLevel').value = member.effective_education_level || '';
     document.getElementById('editEducationStatus').value = member.effective_education_status || '';
@@ -400,6 +413,17 @@ async function openEditModal(member) {
 
     await prefillEditAddress(member.address || '');
 }
+
+function updateEditMultipleDisabilitiesReason() {
+    const hasMultipleDisabilities = editDisabilityTypeSelect.value === 'Multiple Disabilities';
+    editMultipleDisabilitiesReasonField.hidden = !hasMultipleDisabilities;
+    editMultipleDisabilitiesReasonInput.required = hasMultipleDisabilities;
+    if (!hasMultipleDisabilities) {
+        editMultipleDisabilitiesReasonInput.value = '';
+    }
+}
+
+editDisabilityTypeSelect.addEventListener('change', updateEditMultipleDisabilitiesReason);
 
 function closeEditModal() {
     editModal.hidden = true;
@@ -438,6 +462,10 @@ editForm.addEventListener('submit', async (event) => {
     const educationLevelVal = document.getElementById('editEducationLevel').value || null;
     const educationStatusVal = document.getElementById('editEducationStatus').value || null;
     const workStatusVal = document.getElementById('editWorkStatus').value || null;
+    const disabilityTypeVal = editDisabilityTypeSelect.value;
+    const multipleDisabilitiesReason = disabilityTypeVal === 'Multiple Disabilities'
+        ? editMultipleDisabilitiesReasonInput.value.trim()
+        : null;
 
     const editGradeEl = document.getElementById('editGradeLevelNum');
     const gradeLevelNumVal = editGradeEl && editGradeEl.value ? Number(editGradeEl.value) : null;
@@ -453,7 +481,8 @@ editForm.addEventListener('submit', async (event) => {
         age,
         age_group: ageGroup,
         gender: document.getElementById('editGender').value,
-        disability_type: document.getElementById('editDisabilityType').value,
+        disability_type: disabilityTypeVal,
+        multiple_disabilities_reason: multipleDisabilitiesReason || null,
         contact_number: document.getElementById('editContactNumber').value.trim() || null,
         address: composedAddress || null,
         education_level: educationLevelVal,
@@ -602,7 +631,7 @@ function getFilteredMembers() {
             member.pwd_id_number, member.fullName, member.last_name, member.first_name,
             member.middle_name, member.suffix, member.birth_date, member.age,
             member.age_group, member.gender, member.disability_type,
-            member.disability_category, member.address, member.contact_number,
+            member.multiple_disabilities_reason, member.disability_category, member.address, member.contact_number,
             member.effective_education_level, member.effective_grade_label,
             member.school_name, member.course,
             member.effective_education_status, member.education_year, member.skills,
@@ -761,13 +790,14 @@ function exportCsv() {
         return;
     }
 
-    const headers = ['PWD ID', 'Full Name', 'Age', 'Gender', 'Disability', 'Education Level', 'Grade / Year', 'Work Ability', 'Contact Number', 'Address'];
+    const headers = ['PWD ID', 'Full Name', 'Age', 'Gender', 'Disability', 'Multiple Disabilities Reason', 'Education Level', 'Grade / Year', 'Work Ability', 'Contact Number', 'Address'];
     const rows = displayedMatches.map((member) => [
         member.pwd_id_number,
         member.fullName,
         member.age,
         member.gender,
         member.disability_type,
+        member.multiple_disabilities_reason,
         member.effective_education_level,
         member.effective_grade_label,
         member.work_status,

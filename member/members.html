@@ -11,7 +11,7 @@
 </head>
 
 <body>
-    <section class="admin-dashboard admin-page" data-home-url="../sample2/sample2.html" aria-label="Member management">
+    <section class="admin-dashboard admin-page" data-home-url="../sample1/index.html" aria-label="Member management">
         <aside class="admin-sidebar">
             <a class="admin-brand" href="../sample2/sample2.html">
                 <span class="admin-brand-mark">P</span>
@@ -22,7 +22,6 @@
                 <a class="admin-nav-link" href="../sample2/sample2.html"><span>▦</span> Overview</a>
                 <a class="admin-nav-link selected" href="members.html" aria-current="page"><span>♙</span> Members</a>
                 <a class="admin-nav-link" href="../sample2/registration.html"><span>＋</span> Registration</a>
-                <a class="admin-nav-link" href="../sample2/sample2.html#assistancePrograms"><span>♡</span> Assistances</a>
             </nav>
             <div class="admin-sidebar-bottom">
                 <span class="admin-avatar" id="adminInitials">AD</span>
@@ -187,6 +186,10 @@
                             <option value="Multiple Disabilities">Multiple Disabilities</option>
                             <option value="Other">Other</option>
                         </select>
+                    </label>
+                    <label id="editMultipleDisabilitiesReasonField" class="full-span" hidden>
+                        <span>Multiple Disabilities Reason <em>*</em></span>
+                        <textarea id="editMultipleDisabilitiesReason" rows="3" placeholder="List the disabilities"></textarea>
                     </label>
                     <label>
                         Contact Number

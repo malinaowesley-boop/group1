@@ -4,28 +4,11 @@ dmin<!DOCTYPE html>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Persons With Disabilities Association</title>
+    <title>Admin Dashboard | PWD Support</title>
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
-    <header id="publicHeader">
-        <h2>PWD Support</h2>
-
-         <nav>
-            <ul>
-                <li><a href="sample2.html#home">Home</a></li>
-                <li><a href="sample2.html#about">About</a></li>
-                <li><a href="sample2.html#services">Services</a></li>
-                <li><a href="registration.html">Registration</a></li>
-                <li><a href="../member/members.html">Members</a></li>
-                <li><a href="sample2.html#contact">Contact</a></li>
-               <li><a href="../sample1/index.html">Admin Login</a></li>
-            </ul>
-        </nav>
-
-    </header>
-
     <section id="adminDashboard" class="admin-dashboard" hidden aria-label="Administrator dashboard">
         <aside class="admin-sidebar">
             <a class="admin-brand" href="sample2.html">
@@ -37,7 +20,6 @@ dmin<!DOCTYPE html>
                 <a class="admin-nav-link selected" href="sample2.html" aria-current="page"><span>▦</span> Overview</a>
                 <a class="admin-nav-link" href="../member/members.html"><span>♙</span> Members</a>
                 <a class="admin-nav-link" href="registration.html"><span>＋</span> Registration</a>
-                <a class="admin-nav-link" href="#assistancePrograms"><span>♡</span> Assistances</a>
             </nav>
             <div class="admin-sidebar-bottom">
                 <span class="admin-avatar" id="adminInitials">AD</span>
@@ -219,64 +201,6 @@ dmin<!DOCTYPE html>
                 </section>
             </div>
         </main>
-    </section>
-
-    <section id="home" class="home">
-        <div>
-            <p class="tag">Persons With Disabilities</p>
-            <h1>We support and empower every member.</h1>
-            <p>
-                A barangay-based association that provides assistance, livelihood programs,
-                and caring support to persons with disabilities in Santa Cruz, Davao del Sur.
-            </p>
-            <button>Learn more</button>
-        </div>
-    </section>
-
-    <section id="about" class="about">
-        <h2>About Us</h2>
-        <p>
-            Our organization helps persons with disabilities by providing assistive devices,
-            food packs, burial assistance, financial aid, and livelihood support. We aim to
-            provide care, monitor members, and help them maintain a convenient and comfortable lifestyle.
-        </p>
-    </section>
-
-    <section id="services" class="services">
-        <h2>Our Services</h2>
-        <div class="card-wrap">
-            <div class="card">
-                <h3>Assistive Devices</h3>
-                <p>Support for mobility, health, and daily living needs.</p>
-            </div>
-            <div class="card">
-                <h3>Food & Burial Support</h3>
-                <p>Emergency and essential aid for members in times of need.</p>
-            </div>
-            <div class="card">
-                <h3>Financial Assistance</h3>
-                <p>Practical support to help members address urgent needs.</p>
-            </div>
-            <div class="card">
-                <h3>Livelihood Program</h3>
-                <p>Programs that help members become more productive and independent.</p>
-            </div>
-        </div>
-    </section>
-
-    <section class="process">
-        <h2>How We Help</h2>
-        <p>
-            Members may visit the office to fill out an application form and undergo an interview.
-            This helps identify their specific disabilities, determine eligibility, and provide the
-            most appropriate assistance services.
-        </p>
-    </section>
-
-    <section id="contact" class="contact">
-        <h2>Contact Us</h2>
-        <p>Barangay-based association for PWD assistance and livelihood support</p>
-        <p>Santa Cruz, Davao del Sur</p>
     </section>
 
     <script src="../supabase.min.js"></script>
