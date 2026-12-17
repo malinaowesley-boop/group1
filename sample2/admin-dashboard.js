@@ -16,7 +16,7 @@ if (adminUser && typeof adminUser === 'object') {
     adminDashboard.hidden = false;
     initializeAdminDashboard();
 } else {
-    window.location.replace('../sample1/index.html');
+    window.location.replace('/login');
 }
 
 function escapeHtml(value) {
@@ -276,22 +276,11 @@ status.classList.add('error');
 }
 }
 function initializeAdminDashboard() {
-<<<<<<< HEAD
 setAdminProfile();
 document.getElementById('adminSearch').addEventListener('input', renderMemberRows);
 document.getElementById('adminLogout').addEventListener('click', () => {
 localStorage.removeItem('loggedInUser');
-window.location.replace('../sample1/index.html');
+window.location.replace('/login');
 });
 loadAdminMembers();
 }
-=======
-    setAdminProfile();
-    document.getElementById('adminSearch').addEventListener('input', renderMemberRows);
-    document.getElementById('adminLogout').addEventListener('click', () => {
-        localStorage.removeItem('loggedInUser');
-        window.location.href = '/dashboard';
-    });
-    loadAdminMembers();
-}
->>>>>>> 994ac2558e918cffccf5cd286f7747e3094ecf1a
